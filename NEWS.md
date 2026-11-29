@@ -46,7 +46,9 @@
 * SEACells keeps `cells_to_keep` on the returned `MetaCells`. Same results.
 * SCENIC drops unknown `genes_to_take` instead of mislabelling the rows.
 * PCA loadings carry gene names.
-* Scrublet reads only the selected cells from the store. Same results.
+* Scrublet on a subset of cells loads those cells from the cell-based (CSR)
+  store and builds the gene view from them, instead of loading the full genes
+  from the gene-based (CSC) store and subsetting to the cells. Same results.
 
 ## Dependencies
 
