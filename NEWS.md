@@ -10,6 +10,12 @@
   `"lloyd"`) and `e_means_epochs`.
 * `leiden_clustering_gpu()` and `params_sc_fast_cluster_gpu()` take
   `node_order` (`"bfs"` or `"shuffle"`).
+* kNN, neighbours, clustering, UMAP, tSNE, PHATE and Harmony take
+  `modality = "atac"`.
+* `harmony_gpu_sc()` takes `embd_to_use` to correct any cached embedding.
+* `params_phate_gpu()` takes `landmark_k_means` (`"emeans"` or `"lloyd"`).
+* `find_clusters_gpu_sc()` takes `.verbose`; `name = NULL` names the column
+  after the algorithm.
 
 ## Breaking changes
 
@@ -21,10 +27,31 @@
   `"coloured"` for Louvain. Louvain results differ at the same seed.
 * GPU Harmony v2 estimates lambda per cluster and runs a fixed iteration count
   under Lloyd's, following bixverse-r 0.11.0. Results differ at the same seed.
+* `params_sc_harmony_v2_gpu()` defaults to `fixed = TRUE` and loses
+  `csr_cube_count`, which did nothing.
+* MLX fast clustering honours `k_means_algorithm`; it ran Lloyd's before.
+  Results differ at the same seed.
+* Harmony, BBKNN and fastMNN code batches as bixverse does and error on NA
+  labels. Results can differ at the same seed when the old order was locale
+  dependent.
+* `harmony_gpu_sc()` gains `embd_to_use` before `modality`, so a positional
+  `modality` breaks. A single batch warns and returns the object.
+* UMAP, tSNE and PHATE on `SingleCells` error on a missing embedding instead
+  of warning. With a cached kNN, UMAP takes its `k` from the graph.
+* PCA, Scrublet, SCENIC, NMF and Bonsai refuse peak, tile and protein stores,
+  as in bixverse; SCENIC and NMF warn on gene activity.
+
+## Fixes
+
+* SEACells keeps `cells_to_keep` on the returned `MetaCells`. Same results.
+* SCENIC drops unknown `genes_to_take` instead of mislabelling the rows.
+* PCA loadings carry gene names.
+* Scrublet reads only the selected cells from the store. Same results.
 
 ## Dependencies
 
 * ann-search-rs 0.13.1, manifolds-rs 0.10.2, bixverse-r 0.11.0.
+* bixverse >= 0.10.0, manifoldsR >= 0.7.0.
 
 # bixverse.gpu 0.7.0
 
