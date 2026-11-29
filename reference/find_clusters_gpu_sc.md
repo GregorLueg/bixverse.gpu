@@ -15,9 +15,10 @@ find_clusters_gpu_sc(
   object,
   cluster_algorithm = c("leiden", "louvain"),
   res = 1,
-  name = "leiden_clustering",
-  modality = c("rna", "adt", "wnn"),
+  name = NULL,
+  modality = c("rna", "adt", "atac", "wnn"),
   seed = 42L,
+  .verbose = TRUE,
   ...
 )
 ```
@@ -39,23 +40,29 @@ find_clusters_gpu_sc(
 
 - name:
 
-  String. The name to add to the obs table.
+  Optional string. The name to add to the obs table. If `NULL`,
+  `"<cluster_algorithm>_clustering"`.
 
 - modality:
 
   String. Which modality's neighbour graph to use. One of
-  `c("rna", "adt", "wnn")`. The two latter options are only available
-  for multi-modal objects.
+  `c("rna", "adt", "atac", "wnn")`. `"adt"` and `"wnn"` need a
+  `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+  `SingleCellsAtac`.
 
 - seed:
 
   Integer. For reproducibility.
 
+- .verbose:
+
+  Boolean or integer. Controls verbosity.
+
 - ...:
 
   Further parameters for
   [`leiden_clustering_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/leiden_clustering_gpu.md):
-  `n_iterations`, `beta`, `min_gain` and `local_moving`.
+  `n_iterations`, `beta`, `min_gain`, `local_moving` and `node_order`.
 
 ## Value
 

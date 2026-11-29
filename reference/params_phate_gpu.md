@@ -12,6 +12,7 @@ params_phate_gpu(
   graph_symmetry = c("additive", "multiplicative", "mnn", "none"),
   n_landmarks = 2048L,
   landmark_method = c("spectral", "random", "density"),
+  landmark_k_means = c("emeans", "lloyd"),
   n_svd = NULL,
   t_max = 100L,
   t_custom = NULL,
@@ -57,6 +58,12 @@ params_phate_gpu(
   String. How to select the landmarks. `"spectral"` runs its randomised
   SVD and k-means on the GPU (or on MLX with `backend = "mlx"`). One of
   `c("spectral", "random", "density")`. Defaults to `"spectral"`.
+
+- landmark_k_means:
+
+  String. k-means used by the spectral landmark selection. Ignored by
+  the other landmark methods. One of `c("emeans", "lloyd")`. Defaults to
+  `"emeans"`.
 
 - n_svd:
 
@@ -124,6 +131,10 @@ A named list with the following elements:
   runs its randomised SVD and k-means on the GPU (or on MLX with
   `backend = "mlx"`). One of `c("spectral", "random", "density")`.
   Defaults to `"spectral"`.
+
+- landmark_k_means - String. k-means used by the spectral landmark
+  selection. Ignored by the other landmark methods. One of
+  `c("emeans", "lloyd")`. Defaults to `"emeans"`.
 
 - n_svd - Integer or `NULL`. Singular vectors for spectral landmark
   selection. If `NULL`, defaults to `100` on the Rust side. Defaults to

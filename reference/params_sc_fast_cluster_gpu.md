@@ -6,13 +6,15 @@ Fast clustering coarsens the cells with k-means, builds a graph over the
 centroids and runs Louvain or Leiden on it. The community of each
 centroid is handed back to its cells. Only the k-means (and the
 cell-mediated top-m search) run on the GPU. The mini-batch k-means knobs
-are gone: the GPU k-means is full-batch Lloyd's.
+are gone: the GPU k-means is e-means or full-batch Lloyd's.
 
 ## Usage
 
 ``` r
 params_sc_fast_cluster_gpu(
   n_centroids = NULL,
+  k_means_algorithm = c("emeans", "lloyd"),
+  e_means_epochs = NULL,
   k_means_iter = 50L,
   k_means_init = NULL,
   fixed = TRUE,
@@ -26,7 +28,8 @@ params_sc_fast_cluster_gpu(
   n_iterations = NULL,
   beta = 0.01,
   min_gain = 0,
-  local_moving = c("queue", "coloured"),
+  local_moving = NULL,
+  node_order = NULL,
   multi_level = TRUE,
   max_evals = 10L
 )
@@ -39,9 +42,22 @@ params_sc_fast_cluster_gpu(
   Integer or `NULL`. Number of k-means centroids. If `NULL`, defaults to
   `floor(4 * sqrt(n_cells))`. Defaults to `NULL`.
 
+- k_means_algorithm:
+
+  String. The k-means algorithm. `"emeans"` (Bessa et al., 2026) runs
+  mini-batch EMA updates and ignores `k_means_iter` and `fixed`.
+  `"lloyd"` is Lloyd's algorithm. Both seed through `k_means_init`. One
+  of `c("emeans", "lloyd")`. Defaults to `"emeans"`.
+
+- e_means_epochs:
+
+  Numeric or `NULL`. e-means only. Passes over the data. `NULL` takes
+  the Rust default of 5. Defaults to `NULL`.
+
 - k_means_iter:
 
-  Integer. Maximum number of k-means iterations. Defaults to `50L`.
+  Integer. Maximum number of k-means iterations. Lloyd's only. Defaults
+  to `50L`.
 
 - k_means_init:
 
@@ -116,10 +132,16 @@ params_sc_fast_cluster_gpu(
 
 - local_moving:
 
-  String. `"queue"` is Traag's sequential queue. `"coloured"` moves the
-  nodes of one colour class in parallel, which only kicks in on larger
-  levels of the graph. One of `c("queue", "coloured")`. Defaults to
-  `"queue"`.
+  String or `NULL`. `"queue"` is Traag's sequential queue. `"coloured"`
+  moves the nodes of one colour class in parallel, which only kicks in
+  on larger levels of the graph. `NULL` is `"queue"` for Leiden and
+  `"coloured"` for Louvain. Defaults to `NULL`.
+
+- node_order:
+
+  String or `NULL`. Visit order of the queue, `"bfs"` (sweep in BFS
+  order from a random start) or `"shuffle"` (as igraph). `NULL` is
+  `"bfs"` for Leiden and `"shuffle"` for Louvain. Defaults to `NULL`.
 
 - multi_level:
 
@@ -138,8 +160,16 @@ A named list with the following elements:
 - n_centroids - Integer or `NULL`. Number of k-means centroids. If
   `NULL`, defaults to `floor(4 * sqrt(n_cells))`. Defaults to `NULL`.
 
-- k_means_iter - Integer. Maximum number of k-means iterations. Defaults
-  to `50L`.
+- k_means_algorithm - String. The k-means algorithm. `"emeans"` (Bessa
+  et al., 2026) runs mini-batch EMA updates and ignores `k_means_iter`
+  and `fixed`. `"lloyd"` is Lloyd's algorithm. Both seed through
+  `k_means_init`. One of `c("emeans", "lloyd")`. Defaults to `"emeans"`.
+
+- e_means_epochs - Numeric or `NULL`. e-means only. Passes over the
+  data. `NULL` takes the Rust default of 5. Defaults to `NULL`.
+
+- k_means_iter - Integer. Maximum number of k-means iterations. Lloyd's
+  only. Defaults to `50L`.
 
 - k_means_init - String or `NULL`. Initialisation method. One of
   `"random"`, `"parallel"` or `"plusplus"`. If `NULL`, picked on the
@@ -187,10 +217,15 @@ A named list with the following elements:
 - min_gain - Numeric. With a negative `n_iterations`, also stop once an
   iteration gains no more than this in modularity. Defaults to `0.0`.
 
-- local_moving - String. `"queue"` is Traag's sequential queue.
-  `"coloured"` moves the nodes of one colour class in parallel, which
-  only kicks in on larger levels of the graph. One of
-  `c("queue", "coloured")`. Defaults to `"queue"`.
+- local_moving - String or `NULL`. `"queue"` is Traag's sequential
+  queue. `"coloured"` moves the nodes of one colour class in parallel,
+  which only kicks in on larger levels of the graph. `NULL` is `"queue"`
+  for Leiden and `"coloured"` for Louvain. Defaults to `NULL`.
+
+- node_order - String or `NULL`. Visit order of the queue, `"bfs"`
+  (sweep in BFS order from a random start) or `"shuffle"` (as igraph).
+  `NULL` is `"bfs"` for Leiden and `"shuffle"` for Louvain. Defaults to
+  `NULL`.
 
 - multi_level - Boolean. Shall the communities be aggregated and refined
   in levels. Defaults to `TRUE`.

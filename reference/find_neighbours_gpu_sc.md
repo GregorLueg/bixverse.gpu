@@ -17,7 +17,7 @@ find_neighbours_gpu_sc(
   object,
   embd_to_use = "pca",
   no_embd_to_use = NULL,
-  modality = c("rna", "adt"),
+  modality = c("rna", "adt", "atac"),
   knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
   nn_params = params_nn_gpu(),
   k = 15L,
@@ -49,8 +49,9 @@ find_neighbours_gpu_sc(
 
 - modality:
 
-  String. One of `c("rna", "adt")`. You can only use `"adt"` on
-  `SingleCellsMultiModal` class.
+  String. One of `c("rna", "adt", "atac")`. `"adt"` needs a
+  `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+  `SingleCellsAtac`.
 
 - knn_method:
 

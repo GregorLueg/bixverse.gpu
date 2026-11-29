@@ -38,8 +38,9 @@ rs_fast_cluster_gpu(
 
   Named list. See
   [`params_sc_fast_cluster_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/params_sc_fast_cluster_gpu.md).
-  Carries the GPU k-means keys (`k_means_iter`, `k_means_init`, `fixed`,
-  `quantise`) alongside the fast clustering ones.
+  Carries the GPU k-means keys (`k_means_algorithm`, `e_means_epochs`,
+  `k_means_iter`, `k_means_init`, `fixed`, `quantise`) alongside the
+  fast clustering ones.
 
 - n_seeds:
 

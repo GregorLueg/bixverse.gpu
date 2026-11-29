@@ -5,7 +5,16 @@ Run the GPU graph clustering and write it to the obs table
 ## Usage
 
 ``` r
-.find_clusters_gpu(object, cluster_algorithm, res, name, modality, seed, ...)
+.find_clusters_gpu(
+  object,
+  cluster_algorithm,
+  res,
+  name,
+  modality,
+  seed,
+  .verbose,
+  ...
+)
 ```
 
 ## Arguments
@@ -24,15 +33,19 @@ Run the GPU graph clustering and write it to the obs table
 
 - name:
 
-  String. The name of the obs column.
+  Optional string. The name of the obs column.
 
 - modality:
 
-  String. One of `c("rna", "adt", "wnn")`.
+  String. One of `c("rna", "adt", "atac", "wnn")`.
 
 - seed:
 
   Integer. For reproducibility.
+
+- .verbose:
+
+  Boolean or integer. Controls verbosity.
 
 - ...:
 

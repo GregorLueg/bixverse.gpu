@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,7 +114,7 @@
 <li>Verbosity everywhere: <code>0L</code> silent, <code>1L</code> normal, <code>2L</code> detailed. R-side accepts a boolean or <code>0/1/2</code>; funnels through <code><a href="reference/parse_verbosity.html">parse_verbosity()</a></code> before crossing into Rust.</li>
 <li>S3 classes: <code>KMeansClusterGPU</code> (in <code>R/classes.R</code>) implements <code><a href="https://gregorlueg.github.io/manifoldsR/reference/membership.html" class="external-link">manifoldsR::membership</a></code> / <code>get_centroids</code>. <code>ParametricUmapModel</code> has <code>print</code> and <code>predict</code> methods and can be serialised via <code>save_parametric_umap</code> / <code>load_parametric_umap</code> (bytes are tagged 0=GPU, 1=CPU by <code>rs_serialise_parametric_umap</code>).</li>
 <li>
-<code>.onLoad</code> in <code>R/zzz.R</code> calls <code><a href="https://rconsortium.github.io/S7/reference/methods_register.html" class="external-link">S7::methods_register()</a></code>. Do not remove it, the single-cell generics need it.</li>
+<code>.onLoad</code> in <code>R/zzz.R</code> calls <code><a href="https://rconsortium.github.io/S7/reference/S7_on_load.html" class="external-link">S7::methods_register()</a></code>. Do not remove it, the single-cell generics need it.</li>
 <li>Package is <code>lifecycle: experimental</code>, which covers the whole R-facing surface. Do not put <code>r lifecycle::badge("experimental")</code> in hand-written roxygen; the badge only appears on the <code>rs_*</code> wrappers, where it comes from the Rust <code>///</code> doc comments.</li>
 </ul></div>
 <div class="section level2">

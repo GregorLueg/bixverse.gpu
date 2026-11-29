@@ -65,6 +65,7 @@ have sufficient VRAM/unified memory that is…).
 ``` r
 
 library(bixverse)
+#> The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.
 library(bixverse.gpu)
 library(bixverse.plots)
 library(data.table)
@@ -458,12 +459,12 @@ One column per resolution, keyed by `cell_idx`:
 head(get_data(fast_cluster_res))
 #>    cell_idx res_2 res_1.5 res_1 res_0.5
 #>       <int> <int>   <int> <int>   <int>
-#> 1:        1     6       0     0       0
+#> 1:        1     5       5     0       0
 #> 2:        2     4       4     4       4
-#> 3:        3     2       3     2       2
-#> 4:        4     0       1     1       1
-#> 5:        5     1       2     3       3
-#> 6:        6     2       3     2       2
+#> 3:        3     3       3     3       3
+#> 4:        4     1       1     1       1
+#> 5:        5     6       6     5       2
+#> 6:        6     3       3     3       3
 ```
 
 The grid stats are the interesting bit. `mean_ari` is how stable the
@@ -474,17 +475,17 @@ up with.
 ``` r
 
 fast_cluster_res$stats
-#>    resolution  mean_ari median_ari mean_conductance median_conductance
-#>         <num>     <num>      <num>            <num>              <num>
-#> 1:        2.0 0.9926261          1       0.25820237         0.21289985
-#> 2:        1.5 0.9577564          1       0.11530580         0.08832873
-#> 3:        1.0 1.0000000          1       0.05698753         0.05649648
-#> 4:        0.5 1.0000000          1       0.05668292         0.05649648
+#>    resolution mean_ari median_ari mean_conductance median_conductance
+#>         <num>    <num>      <num>            <num>              <num>
+#> 1:        2.0 0.948915  0.9131219       0.16997483         0.14583199
+#> 2:        1.5 0.984607  0.9711381       0.13017541         0.12612660
+#> 3:        1.0 1.000000  1.0000000       0.08855522         0.10851608
+#> 4:        0.5 1.000000  1.0000000       0.04937065         0.03889338
 #>    mean_n_comms
 #>           <num>
-#> 1:          7.8
-#> 2:          5.7
-#> 3:          5.0
+#> 1:          8.6
+#> 2:          8.0
+#> 3:          7.0
 #> 4:          5.0
 ```
 
@@ -497,7 +498,7 @@ dim(get_centroids_sc(fast_cluster_res))
 #> [1] 325  32
 
 head(get_kmeans_clusters(fast_cluster_res))
-#> [1]   6 155 130   0 316 208
+#> [1] 149  78 130 297 312 248
 ```
 
 Push the memberships onto the object and they behave like any other obs
@@ -537,12 +538,12 @@ head(sc_object)
 #> 6:       1 AAACGCACTGGTAC   777     2159    TRUE 0.01667439 0.3626679   FALSE
 #>    res_2 res_1.5 res_1 res_0.5
 #>    <int>   <int> <int>   <int>
-#> 1:     6       0     0       0
+#> 1:     5       5     0       0
 #> 2:     4       4     4       4
-#> 3:     2       3     2       2
-#> 4:     0       1     1       1
-#> 5:     1       2     3       3
-#> 6:     2       3     2       2
+#> 3:     3       3     3       3
+#> 4:     1       1     1       1
+#> 5:     6       6     5       2
+#> 6:     3       3     3       3
 ```
 
 ## Comparing GPU vs CPU Harmony
@@ -568,18 +569,18 @@ lisi_gpu <- calculate_lisi_sc(
 kbet_gpu
 #> kBET Scores
 #>   Cells: 6626 | Batches: 2 | Threshold: 0.050
-#>   Rejection rate:      0.2009 (1331 / 6626)
-#>   Mean Chi-Square:     2.3343 (expected under H0: 1)
+#>   Rejection rate:      0.2015 (1335 / 6626)
+#>   Mean Chi-Square:     2.3755 (expected under H0: 1)
 #>   Median Chi-Square:   1.6227
 asw_gpu
 #> Batch Silhouette Width
 #>   Cells: 5000 | Batches: 2
-#>   Mean ASW:    0.0084 (-1 = strong intermixing, 0 = mixed, 1 = separated)
-#>   Median ASW:  0.0108
+#>   Mean ASW:    0.0094 (-1 = strong intermixing, 0 = mixed, 1 = separated)
+#>   Median ASW:  0.0111
 lisi_gpu
 #> iLISI (batch)
 #>   Cells: 6626 | Labels: 2
-#>   Mean LISI:    1.5772
+#>   Mean LISI:    1.5748
 #>   Median LISI:  1.6423
 #>   Normalised:   0.6423 (0 = worst, 1 = best)
 ```
@@ -612,18 +613,18 @@ lisi_cpu <- calculate_lisi_sc(
 kbet_cpu
 #> kBET Scores
 #>   Cells: 6626 | Batches: 2 | Threshold: 0.050
-#>   Rejection rate:      0.1998 (1324 / 6626)
-#>   Mean Chi-Square:     2.3365 (expected under H0: 1)
+#>   Rejection rate:      0.2012 (1333 / 6626)
+#>   Mean Chi-Square:     2.3741 (expected under H0: 1)
 #>   Median Chi-Square:   1.6227
 asw_cpu
 #> Batch Silhouette Width
 #>   Cells: 5000 | Batches: 2
-#>   Mean ASW:    0.0075 (-1 = strong intermixing, 0 = mixed, 1 = separated)
-#>   Median ASW:  0.0104
+#>   Mean ASW:    0.0088 (-1 = strong intermixing, 0 = mixed, 1 = separated)
+#>   Median ASW:  0.0109
 lisi_cpu
 #> iLISI (batch)
 #>   Cells: 6626 | Labels: 2
-#>   Mean LISI:    1.5769
+#>   Mean LISI:    1.5751
 #>   Median LISI:  1.6423
 #>   Normalised:   0.6423 (0 = worst, 1 = best)
 ```
@@ -898,8 +899,8 @@ lisi_mnn <- calculate_lisi_sc(
 kbet_mnn
 #> kBET Scores
 #>   Cells: 6626 | Batches: 2 | Threshold: 0.050
-#>   Rejection rate:      0.3094 (2050 / 6626)
-#>   Mean Chi-Square:     3.1023 (expected under H0: 1)
+#>   Rejection rate:      0.3100 (2054 / 6626)
+#>   Mean Chi-Square:     3.1031 (expected under H0: 1)
 #>   Median Chi-Square:   1.8718
 asw_mnn
 #> Batch Silhouette Width
@@ -909,7 +910,7 @@ asw_mnn
 lisi_mnn
 #> iLISI (batch)
 #>   Cells: 6626 | Labels: 2
-#>   Mean LISI:    1.4861
+#>   Mean LISI:    1.4863
 #>   Median LISI:  1.4706
 #>   Normalised:   0.4706 (0 = worst, 1 = best)
 ```

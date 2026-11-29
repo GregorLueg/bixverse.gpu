@@ -19,10 +19,11 @@ params_sc_harmony_v2_gpu(
   tau = 0,
   batch_proportion_cutoff = 1e-05,
   use_dynamic_lambda = TRUE,
-  csr_cube_count = 256L,
+  k_means_algorithm = c("emeans", "lloyd"),
+  e_means_epochs = NULL,
   k_means_iter = 10L,
   k_means_init = NULL,
-  fixed = FALSE,
+  fixed = TRUE,
   quantise = FALSE
 )
 ```
@@ -97,16 +98,22 @@ params_sc_harmony_v2_gpu(
   Boolean. If `TRUE`, lambda is estimated dynamically per cluster
   instead of using the fixed `lambda` value. Defaults to `TRUE`.
 
-- csr_cube_count:
+- k_means_algorithm:
 
-  Integer. Number of parallel thread groups used when building the
-  level-CSR index on the GPU. Adjust for your hardware if needed.
-  Defaults to `256L`.
+  String. The k-means algorithm. `"emeans"` (Bessa et al., 2026) runs
+  mini-batch EMA updates and ignores `k_means_iter` and `fixed`.
+  `"lloyd"` is Lloyd's algorithm. Both seed through `k_means_init`. One
+  of `c("emeans", "lloyd")`. Defaults to `"emeans"`.
+
+- e_means_epochs:
+
+  Numeric or `NULL`. e-means only. Passes over the data. `NULL` takes
+  the Rust default of 5. Defaults to `NULL`.
 
 - k_means_iter:
 
   Integer. Maximum number of k-means iterations for the initial centroid
-  computation. Defaults to `10L`.
+  computation. Lloyd's only. Defaults to `10L`.
 
 - k_means_init:
 
@@ -115,8 +122,9 @@ params_sc_harmony_v2_gpu(
 
 - fixed:
 
-  Boolean. If `TRUE`, centroids are fixed after initialisation. Defaults
-  to `FALSE`.
+  Boolean. Shall the initial k-means run every iteration without
+  checking for convergence, as harmony2 does. Lloyd's only. Defaults to
+  `TRUE`.
 
 - quantise:
 
@@ -172,18 +180,23 @@ A named list with the following elements:
   dynamically per cluster instead of using the fixed `lambda` value.
   Defaults to `TRUE`.
 
-- csr_cube_count - Integer. Number of parallel thread groups used when
-  building the level-CSR index on the GPU. Adjust for your hardware if
-  needed. Defaults to `256L`.
+- k_means_algorithm - String. The k-means algorithm. `"emeans"` (Bessa
+  et al., 2026) runs mini-batch EMA updates and ignores `k_means_iter`
+  and `fixed`. `"lloyd"` is Lloyd's algorithm. Both seed through
+  `k_means_init`. One of `c("emeans", "lloyd")`. Defaults to `"emeans"`.
+
+- e_means_epochs - Numeric or `NULL`. e-means only. Passes over the
+  data. `NULL` takes the Rust default of 5. Defaults to `NULL`.
 
 - k_means_iter - Integer. Maximum number of k-means iterations for the
-  initial centroid computation. Defaults to `10L`.
+  initial centroid computation. Lloyd's only. Defaults to `10L`.
 
 - k_means_init - String or `NULL`. Initialisation strategy for k-means.
   Defaults to `NULL`.
 
-- fixed - Boolean. If `TRUE`, centroids are fixed after initialisation.
-  Defaults to `FALSE`.
+- fixed - Boolean. Shall the initial k-means run every iteration without
+  checking for convergence, as harmony2 does. Lloyd's only. Defaults to
+  `TRUE`.
 
 - quantise - Boolean. If `TRUE`, quantises intermediate values to f16
   during k-means. Defaults to `FALSE`.

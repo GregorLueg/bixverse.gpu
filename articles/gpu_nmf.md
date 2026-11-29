@@ -41,6 +41,7 @@ first.
 ``` r
 
 library(bixverse)
+#> The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.
 library(bixverse.gpu)
 library(data.table)
 #> 
@@ -139,17 +140,17 @@ k_sweep
 #> 
 #>         k stability best_error median_error consensus_failed n_dropped
 #>     <int>     <num>      <num>        <num>           <lgcl>     <int>
-#>  1:     2 0.9999074  0.3695188    0.3695305            FALSE         0
-#>  2:     3 0.9997740  0.3529083    0.3529186            FALSE         0
-#>  3:     4 0.9981312  0.3429484    0.3429652            FALSE         0
-#>  4:     5 0.8167554  0.3362945    0.3364998            FALSE         0
-#>  5:     6 0.9433510  0.3297761    0.3298202            FALSE         0
-#>  6:     7 0.9679552  0.3257553    0.3258369            FALSE         0
-#>  7:     8 0.7928372  0.3229811    0.3230748            FALSE         0
-#>  8:     9 0.7706839  0.3205590    0.3211995            FALSE         0
-#>  9:    10 0.7923468  0.3183019    0.3190773            FALSE         0
-#> 10:    11 0.7614895  0.3166320    0.3168212            FALSE         0
-#> 11:    12 0.7083961  0.3143754    0.3149250            FALSE         0
+#>  1:     2 0.9999074  0.3695180    0.3695298            FALSE         0
+#>  2:     3 0.9997739  0.3529084    0.3529181            FALSE         0
+#>  3:     4 0.9981308  0.3429480    0.3429649            FALSE         0
+#>  4:     5 0.8105257  0.3362942    0.3364994            FALSE         0
+#>  5:     6 0.9433474  0.3297758    0.3298199            FALSE         0
+#>  6:     7 0.9679049  0.3257549    0.3258371            FALSE         0
+#>  7:     8 0.7929394  0.3229806    0.3230735            FALSE         0
+#>  8:     9 0.7706479  0.3205608    0.3211990            FALSE         0
+#>  9:    10 0.7968426  0.3183015    0.3190761            FALSE         0
+#> 10:    11 0.7590671  0.3166317    0.3168206            FALSE         0
+#> 11:    12 0.7575822  0.3143749    0.3149247            FALSE         0
 #>     n_empty_clusters n_converged
 #>                <int>       <int>
 #>  1:                0          10
@@ -210,7 +211,7 @@ nmf_res
 #>   No cells:         6881
 #>   No components:    7
 #>   No runs:          20
-#>   Stability:        0.9019
+#>   Stability:        0.9023
 #>   Relative error:   0.3258
 #>   Dropped:          0 / 140 components
 #>   Preprocessing:    none
@@ -226,7 +227,7 @@ where it landed.
 nmf_diag <- get_stability(nmf_res)
 
 nmf_diag$stability
-#> [1] 0.9019366
+#> [1] 0.9022598
 
 nmf_diag$cluster_sizes
 #>    cluster     n
@@ -283,18 +284,18 @@ round(h_mat[1:3, 1:4], 3)
 #>         cd34_multiome_rep1#AAACAGCCACTCGCTC-1
 #> comp_01                                20.415
 #> comp_02                                 2.704
-#> comp_03                                 3.809
+#> comp_03                                 3.808
 #>         cd34_multiome_rep1#AAACAGCCACTGACCG-1
 #> comp_01                                 0.000
-#> comp_02                                 3.724
+#> comp_02                                 3.723
 #> comp_03                                 0.000
 #>         cd34_multiome_rep1#AAACAGCCATAATCAC-1
 #> comp_01                                10.005
-#> comp_02                                15.652
+#> comp_02                                15.651
 #> comp_03                                 2.624
 #>         cd34_multiome_rep1#AAACATGCAAATTCGT-1
-#> comp_01                                 7.715
-#> comp_02                                15.218
+#> comp_01                                 7.716
+#> comp_02                                15.219
 #> comp_03                                 0.000
 ```
 
@@ -334,8 +335,8 @@ data.table(
 )[, speed_up := round(seconds[1] / seconds, 2)][]
 #>    version seconds speed_up
 #>     <char>   <num>    <num>
-#> 1:     CPU   17.04     1.00
-#> 2:     GPU    5.61     3.04
+#> 1:     CPU   16.93     1.00
+#> 2:     GPU    5.60     3.02
 ```
 
 Do the two agree? Not bit for bit, and they cannot: f32 GEMM on the
@@ -352,8 +353,8 @@ data.table(
 )
 #>    version rel_error stability
 #>     <char>     <num>     <num>
-#> 1:     CPU   0.32578    0.9019
-#> 2:     GPU   0.32578    0.9019
+#> 1:     CPU   0.32578    0.9022
+#> 2:     GPU   0.32578    0.9023
 ```
 
 One thing to keep in mind about the restarts: on the CPU they run across

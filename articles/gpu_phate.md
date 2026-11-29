@@ -142,9 +142,9 @@ timings <- rbindlist(lapply(c("nndescent", "ivf", "exhaustive"), \(method) {
 timings
 #>    knn_method seconds
 #>        <char>   <num>
-#> 1:  nndescent    2.67
-#> 2:        ivf    2.55
-#> 3: exhaustive    3.17
+#> 1:  nndescent    2.44
+#> 2:        ivf    2.32
+#> 3: exhaustive    2.94
 ```
 
 ## Landmarks

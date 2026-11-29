@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated workflows for bixverse single cell</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-16</p>
+      <p class="date">2026-11-29</p>
 
 
       <div class="d-none name"><code></code></div>
@@ -113,6 +113,7 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse" class="external-link">bixverse</a></span><span class="op">)</span></span>
+<span><span class="co">#&gt; The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.plots/" class="external-link">bixverse.plots</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
@@ -430,28 +431,28 @@
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_data.html" class="external-link">get_data</a></span><span class="op">(</span><span class="va">fast_cluster_res</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    cell_idx res_2 res_1.5 res_1 res_0.5</span></span>
 <span><span class="co">#&gt;       &lt;int&gt; &lt;int&gt;   &lt;int&gt; &lt;int&gt;   &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:        1     6       0     0       0</span></span>
+<span><span class="co">#&gt; 1:        1     5       5     0       0</span></span>
 <span><span class="co">#&gt; 2:        2     4       4     4       4</span></span>
-<span><span class="co">#&gt; 3:        3     2       3     2       2</span></span>
-<span><span class="co">#&gt; 4:        4     0       1     1       1</span></span>
-<span><span class="co">#&gt; 5:        5     1       2     3       3</span></span>
-<span><span class="co">#&gt; 6:        6     2       3     2       2</span></span></code></pre></div>
+<span><span class="co">#&gt; 3:        3     3       3     3       3</span></span>
+<span><span class="co">#&gt; 4:        4     1       1     1       1</span></span>
+<span><span class="co">#&gt; 5:        5     6       6     5       2</span></span>
+<span><span class="co">#&gt; 6:        6     3       3     3       3</span></span></code></pre></div>
 </div>
 <p>The grid stats are the interesting bit. <code>mean_ari</code> is how stable the partition is across seeds, <code>mean_conductance</code> how well separated the communities are (lower is better), and <code>mean_n_comms</code> how many you end up with.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fast_cluster_res</span><span class="op">$</span><span class="va">stats</span></span>
-<span><span class="co">#&gt;    resolution  mean_ari median_ari mean_conductance median_conductance</span></span>
-<span><span class="co">#&gt;         &lt;num&gt;     &lt;num&gt;      &lt;num&gt;            &lt;num&gt;              &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:        2.0 0.9926261          1       0.25820237         0.21289985</span></span>
-<span><span class="co">#&gt; 2:        1.5 0.9577564          1       0.11530580         0.08832873</span></span>
-<span><span class="co">#&gt; 3:        1.0 1.0000000          1       0.05698753         0.05649648</span></span>
-<span><span class="co">#&gt; 4:        0.5 1.0000000          1       0.05668292         0.05649648</span></span>
+<span><span class="co">#&gt;    resolution mean_ari median_ari mean_conductance median_conductance</span></span>
+<span><span class="co">#&gt;         &lt;num&gt;    &lt;num&gt;      &lt;num&gt;            &lt;num&gt;              &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:        2.0 0.948915  0.9131219       0.16997483         0.14583199</span></span>
+<span><span class="co">#&gt; 2:        1.5 0.984607  0.9711381       0.13017541         0.12612660</span></span>
+<span><span class="co">#&gt; 3:        1.0 1.000000  1.0000000       0.08855522         0.10851608</span></span>
+<span><span class="co">#&gt; 4:        0.5 1.000000  1.0000000       0.04937065         0.03889338</span></span>
 <span><span class="co">#&gt;    mean_n_comms</span></span>
 <span><span class="co">#&gt;           &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:          7.8</span></span>
-<span><span class="co">#&gt; 2:          5.7</span></span>
-<span><span class="co">#&gt; 3:          5.0</span></span>
+<span><span class="co">#&gt; 1:          8.6</span></span>
+<span><span class="co">#&gt; 2:          8.0</span></span>
+<span><span class="co">#&gt; 3:          7.0</span></span>
 <span><span class="co">#&gt; 4:          5.0</span></span></code></pre></div>
 </div>
 <p>The k-means centroids and per-cell assignments are there too, if you asked for them:</p>
@@ -461,7 +462,7 @@
 <span><span class="co">#&gt; [1] 325  32</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_kmeans_clusters.html" class="external-link">get_kmeans_clusters</a></span><span class="op">(</span><span class="va">fast_cluster_res</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1]   6 155 130   0 316 208</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 149  78 130 297 312 248</span></span></code></pre></div>
 </div>
 <p>Push the memberships onto the object and they behave like any other obs column:</p>
 <div class="cell">
@@ -498,12 +499,12 @@
 <span><span class="co">#&gt; 6:       1 AAACGCACTGGTAC   777     2159    TRUE 0.01667439 0.3626679   FALSE</span></span>
 <span><span class="co">#&gt;    res_2 res_1.5 res_1 res_0.5</span></span>
 <span><span class="co">#&gt;    &lt;int&gt;   &lt;int&gt; &lt;int&gt;   &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:     6       0     0       0</span></span>
+<span><span class="co">#&gt; 1:     5       5     0       0</span></span>
 <span><span class="co">#&gt; 2:     4       4     4       4</span></span>
-<span><span class="co">#&gt; 3:     2       3     2       2</span></span>
-<span><span class="co">#&gt; 4:     0       1     1       1</span></span>
-<span><span class="co">#&gt; 5:     1       2     3       3</span></span>
-<span><span class="co">#&gt; 6:     2       3     2       2</span></span></code></pre></div>
+<span><span class="co">#&gt; 3:     3       3     3       3</span></span>
+<span><span class="co">#&gt; 4:     1       1     1       1</span></span>
+<span><span class="co">#&gt; 5:     6       6     5       2</span></span>
+<span><span class="co">#&gt; 6:     3       3     3       3</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="comparing-gpu-vs-cpu-harmony">Comparing GPU vs CPU Harmony<a class="anchor" aria-label="anchor" href="#comparing-gpu-vs-cpu-harmony"></a>
 </h2>
@@ -525,18 +526,18 @@
 <span><span class="va">kbet_gpu</span></span>
 <span><span class="co">#&gt; kBET Scores</span></span>
 <span><span class="co">#&gt;   Cells: 6626 | Batches: 2 | Threshold: 0.050</span></span>
-<span><span class="co">#&gt;   Rejection rate:      0.2009 (1331 / 6626)</span></span>
-<span><span class="co">#&gt;   Mean Chi-Square:     2.3343 (expected under H0: 1)</span></span>
+<span><span class="co">#&gt;   Rejection rate:      0.2015 (1335 / 6626)</span></span>
+<span><span class="co">#&gt;   Mean Chi-Square:     2.3755 (expected under H0: 1)</span></span>
 <span><span class="co">#&gt;   Median Chi-Square:   1.6227</span></span>
 <span><span class="va">asw_gpu</span></span>
 <span><span class="co">#&gt; Batch Silhouette Width</span></span>
 <span><span class="co">#&gt;   Cells: 5000 | Batches: 2</span></span>
-<span><span class="co">#&gt;   Mean ASW:    0.0084 (-1 = strong intermixing, 0 = mixed, 1 = separated)</span></span>
-<span><span class="co">#&gt;   Median ASW:  0.0108</span></span>
+<span><span class="co">#&gt;   Mean ASW:    0.0094 (-1 = strong intermixing, 0 = mixed, 1 = separated)</span></span>
+<span><span class="co">#&gt;   Median ASW:  0.0111</span></span>
 <span><span class="va">lisi_gpu</span></span>
 <span><span class="co">#&gt; iLISI (batch)</span></span>
 <span><span class="co">#&gt;   Cells: 6626 | Labels: 2</span></span>
-<span><span class="co">#&gt;   Mean LISI:    1.5772</span></span>
+<span><span class="co">#&gt;   Mean LISI:    1.5748</span></span>
 <span><span class="co">#&gt;   Median LISI:  1.6423</span></span>
 <span><span class="co">#&gt;   Normalised:   0.6423 (0 = worst, 1 = best)</span></span></code></pre></div>
 </div>
@@ -567,18 +568,18 @@
 <span><span class="va">kbet_cpu</span></span>
 <span><span class="co">#&gt; kBET Scores</span></span>
 <span><span class="co">#&gt;   Cells: 6626 | Batches: 2 | Threshold: 0.050</span></span>
-<span><span class="co">#&gt;   Rejection rate:      0.1998 (1324 / 6626)</span></span>
-<span><span class="co">#&gt;   Mean Chi-Square:     2.3365 (expected under H0: 1)</span></span>
+<span><span class="co">#&gt;   Rejection rate:      0.2012 (1333 / 6626)</span></span>
+<span><span class="co">#&gt;   Mean Chi-Square:     2.3741 (expected under H0: 1)</span></span>
 <span><span class="co">#&gt;   Median Chi-Square:   1.6227</span></span>
 <span><span class="va">asw_cpu</span></span>
 <span><span class="co">#&gt; Batch Silhouette Width</span></span>
 <span><span class="co">#&gt;   Cells: 5000 | Batches: 2</span></span>
-<span><span class="co">#&gt;   Mean ASW:    0.0075 (-1 = strong intermixing, 0 = mixed, 1 = separated)</span></span>
-<span><span class="co">#&gt;   Median ASW:  0.0104</span></span>
+<span><span class="co">#&gt;   Mean ASW:    0.0088 (-1 = strong intermixing, 0 = mixed, 1 = separated)</span></span>
+<span><span class="co">#&gt;   Median ASW:  0.0109</span></span>
 <span><span class="va">lisi_cpu</span></span>
 <span><span class="co">#&gt; iLISI (batch)</span></span>
 <span><span class="co">#&gt;   Cells: 6626 | Labels: 2</span></span>
-<span><span class="co">#&gt;   Mean LISI:    1.5769</span></span>
+<span><span class="co">#&gt;   Mean LISI:    1.5751</span></span>
 <span><span class="co">#&gt;   Median LISI:  1.6423</span></span>
 <span><span class="co">#&gt;   Normalised:   0.6423 (0 = worst, 1 = best)</span></span></code></pre></div>
 </div>
@@ -791,8 +792,8 @@
 <span><span class="va">kbet_mnn</span></span>
 <span><span class="co">#&gt; kBET Scores</span></span>
 <span><span class="co">#&gt;   Cells: 6626 | Batches: 2 | Threshold: 0.050</span></span>
-<span><span class="co">#&gt;   Rejection rate:      0.3094 (2050 / 6626)</span></span>
-<span><span class="co">#&gt;   Mean Chi-Square:     3.1023 (expected under H0: 1)</span></span>
+<span><span class="co">#&gt;   Rejection rate:      0.3100 (2054 / 6626)</span></span>
+<span><span class="co">#&gt;   Mean Chi-Square:     3.1031 (expected under H0: 1)</span></span>
 <span><span class="co">#&gt;   Median Chi-Square:   1.8718</span></span>
 <span><span class="va">asw_mnn</span></span>
 <span><span class="co">#&gt; Batch Silhouette Width</span></span>
@@ -802,7 +803,7 @@
 <span><span class="va">lisi_mnn</span></span>
 <span><span class="co">#&gt; iLISI (batch)</span></span>
 <span><span class="co">#&gt;   Cells: 6626 | Labels: 2</span></span>
-<span><span class="co">#&gt;   Mean LISI:    1.4861</span></span>
+<span><span class="co">#&gt;   Mean LISI:    1.4863</span></span>
 <span><span class="co">#&gt;   Median LISI:  1.4706</span></span>
 <span><span class="co">#&gt;   Normalised:   0.4706 (0 = worst, 1 = best)</span></span></code></pre></div>
 </div>

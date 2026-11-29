@@ -249,11 +249,11 @@ timings <- rbindlist(lapply(approx_types, \(approx) {
 timings
 #>    approx_type seconds
 #>         <char>   <num>
-#> 1:  fft_3k_gpu    1.29
-#> 2:          bh   18.07
-#> 3:       bh_qd    3.32
-#> 4:         fft    5.38
-#> 5:      fft_3k    3.91
+#> 1:  fft_3k_gpu    1.30
+#> 2:          bh   15.91
+#> 3:       bh_qd    3.03
+#> 4:         fft    5.04
+#> 5:      fft_3k    3.75
 ```
 
 ## Using a pre-computed kNN graph

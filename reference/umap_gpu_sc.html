@@ -19,7 +19,7 @@ a fresh GPU kNN is built from the chosen embedding."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,7 +82,7 @@ a fresh GPU kNN is built from the chosen embedding.</p>
 <span>  embd_to_use <span class="op">=</span> <span class="st">"pca"</span>,</span>
 <span>  slot_name <span class="op">=</span> <span class="st">"umap"</span>,</span>
 <span>  no_embd_to_use <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  modality <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rna"</span>, <span class="st">"adt"</span>, <span class="st">"wnn"</span><span class="op">)</span>,</span>
+<span>  modality <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rna"</span>, <span class="st">"adt"</span>, <span class="st">"atac"</span>, <span class="st">"wnn"</span><span class="op">)</span>,</span>
 <span>  n_dim <span class="op">=</span> <span class="fl">2L</span>,</span>
 <span>  k <span class="op">=</span> <span class="fl">15L</span>,</span>
 <span>  min_dist <span class="op">=</span> <span class="fl">0.5</span>,</span>
@@ -127,8 +127,9 @@ use. If <code>NULL</code>, all will be used.</p></dd>
 
 <dt id="arg-modality">modality<a class="anchor" aria-label="anchor" href="#arg-modality"></a></dt>
 <dd><p>String. On which modality to run UMAP. One of
-<code>c("rna", "adt", "wnn")</code>. The two latter options are only available on
-<code>SingleCellsMultiModal</code>.</p></dd>
+<code>c("rna", "adt", "atac", "wnn")</code>. <code>"adt"</code> and <code>"wnn"</code> need a
+<code>SingleCellsMultiModal</code>, <code>"atac"</code> a <code>SingleCellsMultiModal</code> or a
+<code>SingleCellsAtac</code>.</p></dd>
 
 
 <dt id="arg-n-dim">n_dim<a class="anchor" aria-label="anchor" href="#arg-n-dim"></a></dt>
@@ -169,9 +170,9 @@ of <code>c("nndescent", "exhaustive", "ivf")</code>.</p></dd>
 
 <dt id="arg-backend">backend<a class="anchor" aria-label="anchor" href="#arg-backend"></a></dt>
 <dd><p>String. One of <code>c("wgpu", "mlx")</code>. <code>"mlx"</code> runs the kNN
-search and the <code>"adam_gpu"</code> optimiser on MLX, see <code><a href="umap_gpu.html">umap_gpu()</a></code>. The CPU
-optimisers (<code>"adam_parallel"</code>, <code>"sgd"</code>, <code>"sgd_parallel"</code>, <code>"adam"</code>) stay on
-the CPU.</p></dd>
+search and the <code>"adam_gpu"</code> optimiser on MLX, see <code><a href="umap_gpu.html">umap_gpu()</a></code>.
+<code>"adam_v06_gpu"</code> stays on WGPU. The CPU optimisers (<code>"adam_parallel"</code>,
+<code>"adam_v06"</code>, <code>"sgd"</code>, <code>"sgd_parallel"</code>, <code>"adam"</code>) stay on the CPU.</p></dd>
 
 
 <dt id="arg--verbose">.verbose<a class="anchor" aria-label="anchor" href="#arg--verbose"></a></dt>
@@ -181,7 +182,7 @@ the CPU.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>The object with a <code>"umap"</code> embedding added. If the requested
-embedding is missing, returns the object unchanged with a warning.</p>
+embedding is missing, errors.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

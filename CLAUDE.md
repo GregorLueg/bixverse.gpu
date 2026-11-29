@@ -207,7 +207,7 @@ build path breaks.
   `load_parametric_umap` (bytes are tagged 0=GPU, 1=CPU by
   `rs_serialise_parametric_umap`).
 - `.onLoad` in `R/zzz.R` calls
-  [`S7::methods_register()`](https://rconsortium.github.io/S7/reference/methods_register.html).
+  [`S7::methods_register()`](https://rconsortium.github.io/S7/reference/S7_on_load.html).
   Do not remove it, the single-cell generics need it.
 - Package is `lifecycle: experimental`, which covers the whole R-facing
   surface. Do not put `r lifecycle::badge("experimental")` in

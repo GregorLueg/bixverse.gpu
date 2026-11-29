@@ -33,6 +33,7 @@ identical here.
 ``` r
 
 library(bixverse)
+#> The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.
 library(bixverse.gpu)
 library(data.table)
 #> 
@@ -146,17 +147,17 @@ the archetype cell indices in `@other_data`.
 head(mc_gpu[[]], 3L)
 #>    meta_cell_idx  meta_cell_id no_originating_cells
 #>            <int>        <char>                <int>
-#> 1:             1 meta_cell_001                   45
-#> 2:             2 meta_cell_002                   67
-#> 3:             3 meta_cell_003                   30
+#> 1:             1 meta_cell_001                   18
+#> 2:             2 meta_cell_002                   50
+#> 3:             3 meta_cell_003                   12
 #>                        original_cell_idx
 #>                                   <list>
-#> 1:    3,  30, 319, 853, 976,1081,...[45]
-#> 2:        72,304,361,393,394,412,...[67]
-#> 3:  242, 523, 638, 731,1180,1189,...[30]
+#> 1:  854,2206,2870,2918,3077,3218,...[18]
+#> 2:        71,277,579,614,661,806,...[50]
+#> 3:  349, 462, 620,1000,1196,1772,...[12]
 
 tail(mc_gpu@other_data$rss, 5L)
-#> [1] 132.5405 132.0968 131.7991 131.6158 131.4879
+#> [1] 131.9579 131.7302 131.5027 131.3263 131.1933
 ```
 
 ### Knobs that matter on large data
@@ -203,8 +204,8 @@ data.table(
 )[, speed_up := round(seconds[1] / seconds, 2)][]
 #>    version seconds speed_up
 #>     <char>   <num>    <num>
-#> 1:     CPU    6.20     1.00
-#> 2:     GPU    3.33     1.86
+#> 1:     CPU    6.32     1.00
+#> 2:     GPU    3.59     1.76
 ```
 
 On small data sets the CPU versions are not necessarily faster. The
@@ -235,8 +236,8 @@ mc_sizes <- data.table(
 mc_sizes
 #>    version n_meta_cells median_cells final_rss
 #>     <char>        <int>        <num>     <num>
-#> 1:     CPU          250         20.0    131.23
-#> 2:     GPU          250         19.5    131.49
+#> 1:     CPU          250           21    131.19
+#> 2:     GPU          250           21    131.19
 ```
 
 We can already see a difference here in speed, and this is a small data

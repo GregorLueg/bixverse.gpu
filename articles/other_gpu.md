@@ -15,6 +15,7 @@ dependencies.
 ``` r
 
 library(bixverse)
+#> The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.
 library(bixverse.gpu)
 library(manifoldsR)
 library(data.table)
@@ -101,6 +102,8 @@ km_cpu <- kmeans_cluster(
   seed = 42L,
   .verbose = FALSE
 )
+#> Warning: kmeans_cluster(method = "full") was deprecated in manifoldsR 0.7.0.
+#> ℹ Please use kmeans_cluster(method = "lloyd") instead.
 ```
 
 ### GPU version
@@ -132,7 +135,7 @@ measure:
 
 ari_cpu_gpu <- calc_ari(km_cpu$assignments, km_gpu$assignments)
 cat(sprintf("ARI (CPU vs GPU): %.3f\n", ari_cpu_gpu))
-#> ARI (CPU vs GPU): 1.000
+#> ARI (CPU vs GPU): 0.873
 ```
 
 ### Quantised GPU version
@@ -159,7 +162,7 @@ km_gpu_q <- k_means_cluster_gpu(
 
 ari_gpu_q <- calc_ari(km_gpu$assignments, km_gpu_q$assignments)
 cat(sprintf("ARI (GPU fp32 vs GPU fp16): %.3f\n", ari_gpu_q))
-#> ARI (GPU fp32 vs GPU fp16): 0.998
+#> ARI (GPU fp32 vs GPU fp16): 1.000
 ```
 
 Tracks the full-precision run closely at a fraction of the memory.
@@ -219,7 +222,7 @@ t_base <- system.time({
   cor_base <- cor(random_data)
 })
 cat(sprintf("base R cor():   %.2fs\n", t_base[["elapsed"]]))
-#> base R cor():   73.88s
+#> base R cor():   74.40s
 ```
 
 faer-backed CPU (via `bixverse`):
@@ -241,7 +244,7 @@ t_gpu <- system.time({
   cor_gpu <- rs_cor_gpu(random_data, spearman = FALSE, verbose = FALSE)
 })
 cat(sprintf("rs_cor_gpu():   %.2fs\n", t_gpu[["elapsed"]]))
-#> rs_cor_gpu():   0.54s
+#> rs_cor_gpu():   0.76s
 ```
 
 All three should agree:
@@ -264,13 +267,13 @@ t_cpu_cov <- system.time({
   cov_cpu <- rs_covariance(random_data)
 })
 cat(sprintf("rs_covariance() CPU: %.2fs\n", t_cpu_cov[["elapsed"]]))
-#> rs_covariance() CPU: 0.37s
+#> rs_covariance() CPU: 0.39s
 
 t_gpu_cov <- system.time({
   cov_gpu <- rs_cov_gpu(random_data, verbose = FALSE)
 })
 cat(sprintf("rs_cov_gpu():        %.2fs\n", t_gpu_cov[["elapsed"]]))
-#> rs_cov_gpu():        0.37s
+#> rs_cov_gpu():        0.32s
 
 cat(sprintf("max |cpu - gpu|:     %.2e\n", max(abs(cov_cpu - cov_gpu))))
 #> max |cpu - gpu|:     4.68e-06

@@ -19,7 +19,7 @@ generate_gpu_knn_sc(
   embd_to_use = "pca",
   cells_to_use = NULL,
   no_embd_to_use = NULL,
-  modality = c("rna", "adt"),
+  modality = c("rna", "adt", "atac"),
   knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
   nn_params = params_nn_gpu(),
   k = 15L,
@@ -55,8 +55,9 @@ generate_gpu_knn_sc(
 
 - modality:
 
-  String. One of `c("rna", "adt")`. You can only use `"adt"` on
-  `SingleCellsMultiModal` class.
+  String. One of `c("rna", "adt", "atac")`. `"adt"` needs a
+  `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+  `SingleCellsAtac`.
 
 - knn_method:
 

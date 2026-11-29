@@ -22,7 +22,7 @@ tsne_gpu_sc(
   embd_to_use = "pca",
   slot_name = "tsne",
   no_embd_to_use = NULL,
-  modality = c("rna", "adt", "wnn"),
+  modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   perplexity = 20,
   approx_type = c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k"),
@@ -64,8 +64,9 @@ tsne_gpu_sc(
 - modality:
 
   String. On which modality to run t-SNE. One of
-  `c("rna", "adt", "wnn")`. The two latter options are only available on
-  `SingleCellsMultiModal`.
+  `c("rna", "adt", "atac", "wnn")`. `"adt"` and `"wnn"` need a
+  `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+  `SingleCellsAtac`.
 
 - n_dim:
 
@@ -118,7 +119,7 @@ tsne_gpu_sc(
 ## Value
 
 The object with a `"tsne"` embedding added. If the requested embedding
-is missing, returns the object unchanged with a warning.
+is missing, errors.
 
 ## See also
 

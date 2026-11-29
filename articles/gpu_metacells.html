@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated SEACells</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-16</p>
+      <p class="date">2026-11-29</p>
 
 
       <div class="d-none name"><code></code></div>
@@ -100,6 +100,7 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse" class="external-link">bixverse</a></span><span class="op">)</span></span>
+<span><span class="co">#&gt; The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -197,17 +198,17 @@
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mc_gpu</span><span class="op">[[</span><span class="op">]</span><span class="op">]</span>, <span class="fl">3L</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    meta_cell_idx  meta_cell_id no_originating_cells</span></span>
 <span><span class="co">#&gt;            &lt;int&gt;        &lt;char&gt;                &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1:             1 meta_cell_001                   45</span></span>
-<span><span class="co">#&gt; 2:             2 meta_cell_002                   67</span></span>
-<span><span class="co">#&gt; 3:             3 meta_cell_003                   30</span></span>
+<span><span class="co">#&gt; 1:             1 meta_cell_001                   18</span></span>
+<span><span class="co">#&gt; 2:             2 meta_cell_002                   50</span></span>
+<span><span class="co">#&gt; 3:             3 meta_cell_003                   12</span></span>
 <span><span class="co">#&gt;                        original_cell_idx</span></span>
 <span><span class="co">#&gt;                                   &lt;list&gt;</span></span>
-<span><span class="co">#&gt; 1:    3,  30, 319, 853, 976,1081,...[45]</span></span>
-<span><span class="co">#&gt; 2:        72,304,361,393,394,412,...[67]</span></span>
-<span><span class="co">#&gt; 3:  242, 523, 638, 731,1180,1189,...[30]</span></span>
+<span><span class="co">#&gt; 1:  854,2206,2870,2918,3077,3218,...[18]</span></span>
+<span><span class="co">#&gt; 2:        71,277,579,614,661,806,...[50]</span></span>
+<span><span class="co">#&gt; 3:  349, 462, 620,1000,1196,1772,...[12]</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">mc_gpu</span><span class="op">@</span><span class="va">other_data</span><span class="op">$</span><span class="va">rss</span>, <span class="fl">5L</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 132.5405 132.0968 131.7991 131.6158 131.4879</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 131.9579 131.7302 131.5027 131.3263 131.1933</span></span></code></pre></div>
 </div>
 <section class="level3"><h3 id="knobs-that-matter-on-large-data">Knobs that matter on large data<a class="anchor" aria-label="anchor" href="#knobs-that-matter-on-large-data"></a>
 </h3>
@@ -247,8 +248,8 @@
 <span><span class="op">)</span><span class="op">[</span>, <span class="va">speed_up</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">seconds</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="va">seconds</span>, <span class="fl">2</span><span class="op">)</span><span class="op">]</span><span class="op">[</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    version seconds speed_up</span></span>
 <span><span class="co">#&gt;     &lt;char&gt;   &lt;num&gt;    &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:     CPU    6.20     1.00</span></span>
-<span><span class="co">#&gt; 2:     GPU    3.33     1.86</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:     CPU    6.32     1.00</span></span>
+<span><span class="co">#&gt; 2:     GPU    3.59     1.76</span></span></code></pre></div>
 </div>
 <p>On small data sets the CPU versions are not necessarily faster. The advantage of the GPU only becomes visible on larger N. The two do not produce bit-identical assignments. GPU reduction ordering breaks ties differently, so a cell sitting almost equidistant between two archetypes can land either way. What should agree is the structure. Compare how the meta cells partition the cells:</p>
 <div class="cell">
@@ -272,8 +273,8 @@
 <span><span class="va">mc_sizes</span></span>
 <span><span class="co">#&gt;    version n_meta_cells median_cells final_rss</span></span>
 <span><span class="co">#&gt;     &lt;char&gt;        &lt;int&gt;        &lt;num&gt;     &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:     CPU          250         20.0    131.23</span></span>
-<span><span class="co">#&gt; 2:     GPU          250         19.5    131.49</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:     CPU          250           21    131.19</span></span>
+<span><span class="co">#&gt; 2:     GPU          250           21    131.19</span></span></code></pre></div>
 </div>
 <p>We can already see a difference here in speed, and this is a small data set asking for only 250 meta cells. The more cells and SEACells you throw at the problem, the bigger the delta: upstream measures the full fit at roughly 2.6x on 50k cells and 666 archetypes.</p>
 </section><section class="level2"><h2 id="feeding-into-scenic">Feeding into SCENIC<a class="anchor" aria-label="anchor" href="#feeding-into-scenic"></a>

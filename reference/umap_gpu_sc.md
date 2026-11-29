@@ -21,7 +21,7 @@ umap_gpu_sc(
   embd_to_use = "pca",
   slot_name = "umap",
   no_embd_to_use = NULL,
-  modality = c("rna", "adt", "wnn"),
+  modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   k = 15L,
   min_dist = 0.5,
@@ -65,8 +65,9 @@ umap_gpu_sc(
 - modality:
 
   String. On which modality to run UMAP. One of
-  `c("rna", "adt", "wnn")`. The two latter options are only available on
-  `SingleCellsMultiModal`.
+  `c("rna", "adt", "atac", "wnn")`. `"adt"` and `"wnn"` need a
+  `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+  `SingleCellsAtac`.
 
 - n_dim:
 
@@ -108,8 +109,8 @@ umap_gpu_sc(
   String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN search and the
   `"adam_gpu"` optimiser on MLX, see
   [`umap_gpu()`](https://gregorlueg.github.io/bixverse.gpu/reference/umap_gpu.md).
-  The CPU optimisers (`"adam_parallel"`, `"sgd"`, `"sgd_parallel"`,
-  `"adam"`) stay on the CPU.
+  `"adam_v06_gpu"` stays on WGPU. The CPU optimisers (`"adam_parallel"`,
+  `"adam_v06"`, `"sgd"`, `"sgd_parallel"`, `"adam"`) stay on the CPU.
 
 - .verbose:
 
@@ -118,7 +119,7 @@ umap_gpu_sc(
 ## Value
 
 The object with a `"umap"` embedding added. If the requested embedding
-is missing, returns the object unchanged with a warning.
+is missing, errors.
 
 ## See also
 

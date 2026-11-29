@@ -21,7 +21,8 @@ leiden_clustering_gpu(
   beta = 0.01,
   n_iterations = NULL,
   min_gain = 0,
-  local_moving = c("queue", "coloured"),
+  local_moving = NULL,
+  node_order = NULL,
   seed = 42L
 )
 ```
@@ -54,7 +55,7 @@ leiden_clustering_gpu(
 
   Optional integer. Number of full iterations, each starting from the
   previous partition. A negative value iterates until the partition is
-  stable. If `NULL`, `5L` for Leiden and `2L` for Louvain.
+  stable. If `NULL`, the bixverse default for `algorithm`.
 
 - min_gain:
 
@@ -63,8 +64,16 @@ leiden_clustering_gpu(
 
 - local_moving:
 
-  String. One of `c("queue", "coloured")`. Applies to the coarser levels
-  only; level 0 always runs the coloured moves on the GPU.
+  Optional string. One of `c("queue", "coloured")`. Applies to the
+  coarser levels only; level 0 always runs the coloured moves on the
+  GPU. `NULL` is `"queue"` for Leiden and `"coloured"` for Louvain.
+
+- node_order:
+
+  Optional string. One of `c("bfs", "shuffle")`. Visit order of the
+  queue on the coarser levels, `"bfs"` (sweep in BFS order from a random
+  start) or `"shuffle"` (as igraph). `NULL` is `"bfs"` for Leiden and
+  `"shuffle"` for Louvain.
 
 - seed:
 

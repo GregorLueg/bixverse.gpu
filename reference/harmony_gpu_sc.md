@@ -11,7 +11,8 @@ single batch covariate is supported on the GPU path.
 harmony_gpu_sc(
   object,
   batch_column,
-  modality = c("rna", "adt"),
+  embd_to_use = "pca",
+  modality = c("rna", "adt", "atac"),
   harmony_params = params_sc_harmony_v2_gpu(),
   seed = 42L,
   backend = c("wgpu", "mlx"),
@@ -29,10 +30,16 @@ harmony_gpu_sc(
 
   String. Column name in the object containing the batch labels.
 
+- embd_to_use:
+
+  String. The embedding to correct, `"pca"` or any other cached
+  embedding.
+
 - modality:
 
-  String. One of `c("rna", "adt")`. You can only use `"adt"` on
-  `SingleCellsMultiModal` class.
+  String. One of `c("rna", "adt", "atac")`. `"adt"` needs a
+  `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+  `SingleCellsAtac`.
 
 - harmony_params:
 
@@ -57,5 +64,6 @@ harmony_gpu_sc(
 
 ## Value
 
-The object with a `"harmony_gpu"` embedding added. If no PCA embeddings
-are found, returns the object unchanged with a warning.
+The object with a `"harmony_gpu"` embedding added. If the embedding is
+not found or the batch column holds a single batch, returns the object
+unchanged with a warning.

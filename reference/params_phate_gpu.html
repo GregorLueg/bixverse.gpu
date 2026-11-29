@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,6 +65,7 @@
 <span>  graph_symmetry <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"additive"</span>, <span class="st">"multiplicative"</span>, <span class="st">"mnn"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  n_landmarks <span class="op">=</span> <span class="fl">2048L</span>,</span>
 <span>  landmark_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"spectral"</span>, <span class="st">"random"</span>, <span class="st">"density"</span><span class="op">)</span>,</span>
+<span>  landmark_k_means <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"emeans"</span>, <span class="st">"lloyd"</span><span class="op">)</span>,</span>
 <span>  n_svd <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  t_max <span class="op">=</span> <span class="fl">100L</span>,</span>
 <span>  t_custom <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -110,6 +111,11 @@ runs the full N x N operator, which gets painful fast. Defaults to <code>2048L</
 <dd><p>String. How to select the landmarks. <code>"spectral"</code> runs
 its randomised SVD and k-means on the GPU (or on MLX with <code>backend = "mlx"</code>).
 One of <code>c("spectral", "random", "density")</code>. Defaults to <code>"spectral"</code>.</p></dd>
+
+
+<dt id="arg-landmark-k-means">landmark_k_means<a class="anchor" aria-label="anchor" href="#arg-landmark-k-means"></a></dt>
+<dd><p>String. k-means used by the spectral landmark
+selection. Ignored by the other landmark methods. One of <code>c("emeans", "lloyd")</code>. Defaults to <code>"emeans"</code>.</p></dd>
 
 
 <dt id="arg-n-svd">n_svd<a class="anchor" aria-label="anchor" href="#arg-n-svd"></a></dt>
@@ -167,6 +173,8 @@ samples, runs the full N x N operator, which gets painful fast. Defaults to
 <li><p>landmark_method - String. How to select the landmarks. <code>"spectral"</code>
 runs its randomised SVD and k-means on the GPU (or on MLX with <code>backend = "mlx"</code>). One of <code>c("spectral", "random", "density")</code>. Defaults to
 <code>"spectral"</code>.</p></li>
+<li><p>landmark_k_means - String. k-means used by the spectral landmark
+selection. Ignored by the other landmark methods. One of <code>c("emeans", "lloyd")</code>. Defaults to <code>"emeans"</code>.</p></li>
 <li><p>n_svd - Integer or <code>NULL</code>. Singular vectors for spectral landmark
 selection. If <code>NULL</code>, defaults to <code>100</code> on the Rust side. Defaults to
 <code>NULL</code>.</p></li>

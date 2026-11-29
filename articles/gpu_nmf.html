@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated NMF</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-16</p>
+      <p class="date">2026-11-29</p>
 
 
       <div class="d-none name"><code></code></div>
@@ -102,6 +102,7 @@
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse" class="external-link">bixverse</a></span><span class="op">)</span></span>
+<span><span class="co">#&gt; The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gregorlueg.github.io/bixverse.gpu/">bixverse.gpu</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://r-datatable.com" class="external-link">data.table</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -186,17 +187,17 @@
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;         k stability best_error median_error consensus_failed n_dropped</span></span>
 <span><span class="co">#&gt;     &lt;int&gt;     &lt;num&gt;      &lt;num&gt;        &lt;num&gt;           &lt;lgcl&gt;     &lt;int&gt;</span></span>
-<span><span class="co">#&gt;  1:     2 0.9999074  0.3695188    0.3695305            FALSE         0</span></span>
-<span><span class="co">#&gt;  2:     3 0.9997740  0.3529083    0.3529186            FALSE         0</span></span>
-<span><span class="co">#&gt;  3:     4 0.9981312  0.3429484    0.3429652            FALSE         0</span></span>
-<span><span class="co">#&gt;  4:     5 0.8167554  0.3362945    0.3364998            FALSE         0</span></span>
-<span><span class="co">#&gt;  5:     6 0.9433510  0.3297761    0.3298202            FALSE         0</span></span>
-<span><span class="co">#&gt;  6:     7 0.9679552  0.3257553    0.3258369            FALSE         0</span></span>
-<span><span class="co">#&gt;  7:     8 0.7928372  0.3229811    0.3230748            FALSE         0</span></span>
-<span><span class="co">#&gt;  8:     9 0.7706839  0.3205590    0.3211995            FALSE         0</span></span>
-<span><span class="co">#&gt;  9:    10 0.7923468  0.3183019    0.3190773            FALSE         0</span></span>
-<span><span class="co">#&gt; 10:    11 0.7614895  0.3166320    0.3168212            FALSE         0</span></span>
-<span><span class="co">#&gt; 11:    12 0.7083961  0.3143754    0.3149250            FALSE         0</span></span>
+<span><span class="co">#&gt;  1:     2 0.9999074  0.3695180    0.3695298            FALSE         0</span></span>
+<span><span class="co">#&gt;  2:     3 0.9997739  0.3529084    0.3529181            FALSE         0</span></span>
+<span><span class="co">#&gt;  3:     4 0.9981308  0.3429480    0.3429649            FALSE         0</span></span>
+<span><span class="co">#&gt;  4:     5 0.8105257  0.3362942    0.3364994            FALSE         0</span></span>
+<span><span class="co">#&gt;  5:     6 0.9433474  0.3297758    0.3298199            FALSE         0</span></span>
+<span><span class="co">#&gt;  6:     7 0.9679049  0.3257549    0.3258371            FALSE         0</span></span>
+<span><span class="co">#&gt;  7:     8 0.7929394  0.3229806    0.3230735            FALSE         0</span></span>
+<span><span class="co">#&gt;  8:     9 0.7706479  0.3205608    0.3211990            FALSE         0</span></span>
+<span><span class="co">#&gt;  9:    10 0.7968426  0.3183015    0.3190761            FALSE         0</span></span>
+<span><span class="co">#&gt; 10:    11 0.7590671  0.3166317    0.3168206            FALSE         0</span></span>
+<span><span class="co">#&gt; 11:    12 0.7575822  0.3143749    0.3149247            FALSE         0</span></span>
 <span><span class="co">#&gt;     n_empty_clusters n_converged</span></span>
 <span><span class="co">#&gt;                &lt;int&gt;       &lt;int&gt;</span></span>
 <span><span class="co">#&gt;  1:                0          10</span></span>
@@ -242,7 +243,7 @@
 <span><span class="co">#&gt;   No cells:         6881</span></span>
 <span><span class="co">#&gt;   No components:    7</span></span>
 <span><span class="co">#&gt;   No runs:          20</span></span>
-<span><span class="co">#&gt;   Stability:        0.9019</span></span>
+<span><span class="co">#&gt;   Stability:        0.9023</span></span>
 <span><span class="co">#&gt;   Relative error:   0.3258</span></span>
 <span><span class="co">#&gt;   Dropped:          0 / 140 components</span></span>
 <span><span class="co">#&gt;   Preprocessing:    none</span></span></code></pre></div>
@@ -253,7 +254,7 @@
 <code class="sourceCode R"><span><span class="va">nmf_diag</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://gregorlueg.github.io/bixverse/reference/get_stability.html" class="external-link">get_stability</a></span><span class="op">(</span><span class="va">nmf_res</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">nmf_diag</span><span class="op">$</span><span class="va">stability</span></span>
-<span><span class="co">#&gt; [1] 0.9019366</span></span>
+<span><span class="co">#&gt; [1] 0.9022598</span></span>
 <span></span>
 <span><span class="va">nmf_diag</span><span class="op">$</span><span class="va">cluster_sizes</span></span>
 <span><span class="co">#&gt;    cluster     n</span></span>
@@ -302,18 +303,18 @@
 <span><span class="co">#&gt;         cd34_multiome_rep1#AAACAGCCACTCGCTC-1</span></span>
 <span><span class="co">#&gt; comp_01                                20.415</span></span>
 <span><span class="co">#&gt; comp_02                                 2.704</span></span>
-<span><span class="co">#&gt; comp_03                                 3.809</span></span>
+<span><span class="co">#&gt; comp_03                                 3.808</span></span>
 <span><span class="co">#&gt;         cd34_multiome_rep1#AAACAGCCACTGACCG-1</span></span>
 <span><span class="co">#&gt; comp_01                                 0.000</span></span>
-<span><span class="co">#&gt; comp_02                                 3.724</span></span>
+<span><span class="co">#&gt; comp_02                                 3.723</span></span>
 <span><span class="co">#&gt; comp_03                                 0.000</span></span>
 <span><span class="co">#&gt;         cd34_multiome_rep1#AAACAGCCATAATCAC-1</span></span>
 <span><span class="co">#&gt; comp_01                                10.005</span></span>
-<span><span class="co">#&gt; comp_02                                15.652</span></span>
+<span><span class="co">#&gt; comp_02                                15.651</span></span>
 <span><span class="co">#&gt; comp_03                                 2.624</span></span>
 <span><span class="co">#&gt;         cd34_multiome_rep1#AAACATGCAAATTCGT-1</span></span>
-<span><span class="co">#&gt; comp_01                                 7.715</span></span>
-<span><span class="co">#&gt; comp_02                                15.218</span></span>
+<span><span class="co">#&gt; comp_01                                 7.716</span></span>
+<span><span class="co">#&gt; comp_02                                15.219</span></span>
 <span><span class="co">#&gt; comp_03                                 0.000</span></span></code></pre></div>
 </div>
 </section><section class="level2"><h2 id="cpu-versus-gpu">CPU versus GPU<a class="anchor" aria-label="anchor" href="#cpu-versus-gpu"></a>
@@ -349,8 +350,8 @@
 <span><span class="op">)</span><span class="op">[</span>, <span class="va">speed_up</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">seconds</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="va">seconds</span>, <span class="fl">2</span><span class="op">)</span><span class="op">]</span><span class="op">[</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    version seconds speed_up</span></span>
 <span><span class="co">#&gt;     &lt;char&gt;   &lt;num&gt;    &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:     CPU   17.04     1.00</span></span>
-<span><span class="co">#&gt; 2:     GPU    5.61     3.04</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:     CPU   16.93     1.00</span></span>
+<span><span class="co">#&gt; 2:     GPU    5.60     3.02</span></span></code></pre></div>
 </div>
 <p>Do the two agree? Not bit for bit, and they cannot: f32 GEMM on the device reduces in a different order than the CPU path, and NMF is non-convex, so tiny differences early can send a restart to a different local optimum. What has to match is the answer.</p>
 <div class="cell">
@@ -362,8 +363,8 @@
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;    version rel_error stability</span></span>
 <span><span class="co">#&gt;     &lt;char&gt;     &lt;num&gt;     &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:     CPU   0.32578    0.9019</span></span>
-<span><span class="co">#&gt; 2:     GPU   0.32578    0.9019</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:     CPU   0.32578    0.9022</span></span>
+<span><span class="co">#&gt; 2:     GPU   0.32578    0.9023</span></span></code></pre></div>
 </div>
 <p>One thing to keep in mind about the restarts: on the CPU they run across cores, on the GPU they run one after the other on a single device. So the GPU is giving up the easiest parallelism there is and still has to win on the solve itself. That is also why the k sweep flatters it more than a single consensus fit does: more solves over the same resident matrix, and no extra upload for any of them.</p>
 </section><section class="level2"><h2 id="meta-cells">Meta cells<a class="anchor" aria-label="anchor" href="#meta-cells"></a>

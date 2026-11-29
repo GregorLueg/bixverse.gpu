@@ -28,7 +28,7 @@ Pull an embedding out of a single cell object for a GPU kNN search
 
 - modality:
 
-  String. One of `c("rna", "adt")`.
+  String. One of `c("rna", "adt", "atac")`.
 
 ## Value
 

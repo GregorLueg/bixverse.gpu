@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,10 +72,11 @@
 <span>  tau <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  batch_proportion_cutoff <span class="op">=</span> <span class="fl">1e-05</span>,</span>
 <span>  use_dynamic_lambda <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  csr_cube_count <span class="op">=</span> <span class="fl">256L</span>,</span>
+<span>  k_means_algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"emeans"</span>, <span class="st">"lloyd"</span><span class="op">)</span>,</span>
+<span>  e_means_epochs <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  k_means_iter <span class="op">=</span> <span class="fl">10L</span>,</span>
 <span>  k_means_init <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  fixed <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  fixed <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  quantise <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -152,15 +153,21 @@ proportions during ridge regression. Defaults to <code>1e-05</code>.</p></dd>
 per cluster instead of using the fixed <code>lambda</code> value. Defaults to <code>TRUE</code>.</p></dd>
 
 
-<dt id="arg-csr-cube-count">csr_cube_count<a class="anchor" aria-label="anchor" href="#arg-csr-cube-count"></a></dt>
-<dd><p>Integer. Number of parallel thread groups used when
-building the level-CSR index on the GPU. Adjust for your hardware if needed.
-Defaults to <code>256L</code>.</p></dd>
+<dt id="arg-k-means-algorithm">k_means_algorithm<a class="anchor" aria-label="anchor" href="#arg-k-means-algorithm"></a></dt>
+<dd><p>String. The k-means algorithm. <code>"emeans"</code> (Bessa et
+al., 2026) runs mini-batch EMA updates and ignores <code>k_means_iter</code> and
+<code>fixed</code>. <code>"lloyd"</code> is Lloyd's algorithm. Both seed through <code>k_means_init</code>.
+One of <code>c("emeans", "lloyd")</code>. Defaults to <code>"emeans"</code>.</p></dd>
+
+
+<dt id="arg-e-means-epochs">e_means_epochs<a class="anchor" aria-label="anchor" href="#arg-e-means-epochs"></a></dt>
+<dd><p>Numeric or <code>NULL</code>. e-means only. Passes over the data.
+<code>NULL</code> takes the Rust default of 5. Defaults to <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-k-means-iter">k_means_iter<a class="anchor" aria-label="anchor" href="#arg-k-means-iter"></a></dt>
 <dd><p>Integer. Maximum number of k-means iterations for the
-initial centroid computation. Defaults to <code>10L</code>.</p></dd>
+initial centroid computation. Lloyd's only. Defaults to <code>10L</code>.</p></dd>
 
 
 <dt id="arg-k-means-init">k_means_init<a class="anchor" aria-label="anchor" href="#arg-k-means-init"></a></dt>
@@ -169,8 +176,8 @@ Defaults to <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-fixed">fixed<a class="anchor" aria-label="anchor" href="#arg-fixed"></a></dt>
-<dd><p>Boolean. If <code>TRUE</code>, centroids are fixed after initialisation.
-Defaults to <code>FALSE</code>.</p></dd>
+<dd><p>Boolean. Shall the initial k-means run every iteration without
+checking for convergence, as harmony2 does. Lloyd's only. Defaults to <code>TRUE</code>.</p></dd>
 
 
 <dt id="arg-quantise">quantise<a class="anchor" aria-label="anchor" href="#arg-quantise"></a></dt>
@@ -211,15 +218,19 @@ small proportions during ridge regression. Defaults to <code>1e-05</code>.</p></
 <li><p>use_dynamic_lambda - Boolean. If <code>TRUE</code>, lambda is estimated
 dynamically per cluster instead of using the fixed <code>lambda</code> value. Defaults
 to <code>TRUE</code>.</p></li>
-<li><p>csr_cube_count - Integer. Number of parallel thread groups used when
-building the level-CSR index on the GPU. Adjust for your hardware if needed.
-Defaults to <code>256L</code>.</p></li>
+<li><p>k_means_algorithm - String. The k-means algorithm. <code>"emeans"</code> (Bessa
+et al., 2026) runs mini-batch EMA updates and ignores <code>k_means_iter</code> and
+<code>fixed</code>. <code>"lloyd"</code> is Lloyd's algorithm. Both seed through <code>k_means_init</code>.
+One of <code>c("emeans", "lloyd")</code>. Defaults to <code>"emeans"</code>.</p></li>
+<li><p>e_means_epochs - Numeric or <code>NULL</code>. e-means only. Passes over the
+data. <code>NULL</code> takes the Rust default of 5. Defaults to <code>NULL</code>.</p></li>
 <li><p>k_means_iter - Integer. Maximum number of k-means iterations for the
-initial centroid computation. Defaults to <code>10L</code>.</p></li>
+initial centroid computation. Lloyd's only. Defaults to <code>10L</code>.</p></li>
 <li><p>k_means_init - String or <code>NULL</code>. Initialisation strategy for k-means.
 Defaults to <code>NULL</code>.</p></li>
-<li><p>fixed - Boolean. If <code>TRUE</code>, centroids are fixed after initialisation.
-Defaults to <code>FALSE</code>.</p></li>
+<li><p>fixed - Boolean. Shall the initial k-means run every iteration without
+checking for convergence, as harmony2 does. Lloyd's only. Defaults to
+<code>TRUE</code>.</p></li>
 <li><p>quantise - Boolean. If <code>TRUE</code>, quantises intermediate values to f16
 during k-means. Defaults to <code>FALSE</code>.</p></li>
 </ul></div>

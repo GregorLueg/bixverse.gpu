@@ -89,7 +89,7 @@ umap_gpu(
   `"adam_gpu"` optimiser on MLX (Apple Silicon, needs a build with the
   MLX backend, see
   [`mlx_available()`](https://gregorlueg.github.io/bixverse.gpu/reference/mlx_available.md)).
-  CPU optimisers stay on the CPU.
+  `"adam_v06_gpu"` stays on WGPU, CPU optimisers stay on the CPU.
 
 - .verbose:
 

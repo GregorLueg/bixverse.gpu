@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,52 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.0" id="bixversegpu-080">bixverse.gpu 0.8.0<a class="anchor" aria-label="anchor" href="#bixversegpu-080"></a></h2>
+<div class="section level3">
+<h3 id="features-0-8-0">Features<a class="anchor" aria-label="anchor" href="#features-0-8-0"></a></h3>
+<ul><li>
+<code>params_umap_gpu(optimiser = "adam_v06_gpu")</code> (GPU) and <code>"adam_v06"</code> (CPU): the Adam of umap-learn 0.6, plus <code>init = "recursive"</code> to pair with it. No MLX version; under <code>backend = "mlx"</code> it runs on WGPU.</li>
+<li>
+<code><a href="../reference/params_kmeans_gpu.html">params_kmeans_gpu()</a></code>, <code><a href="../reference/params_sc_harmony_v2_gpu.html">params_sc_harmony_v2_gpu()</a></code> and <code><a href="../reference/params_sc_fast_cluster_gpu.html">params_sc_fast_cluster_gpu()</a></code> take <code>k_means_algorithm</code> (<code>"emeans"</code> or <code>"lloyd"</code>) and <code>e_means_epochs</code>.</li>
+<li>
+<code><a href="../reference/leiden_clustering_gpu.html">leiden_clustering_gpu()</a></code> and <code><a href="../reference/params_sc_fast_cluster_gpu.html">params_sc_fast_cluster_gpu()</a></code> take <code>node_order</code> (<code>"bfs"</code> or <code>"shuffle"</code>).</li>
+<li>kNN, neighbours, clustering, UMAP, tSNE, PHATE and Harmony take <code>modality = "atac"</code>.</li>
+<li>
+<code><a href="../reference/harmony_gpu_sc.html">harmony_gpu_sc()</a></code> takes <code>embd_to_use</code> to correct any cached embedding.</li>
+<li>
+<code><a href="../reference/params_phate_gpu.html">params_phate_gpu()</a></code> takes <code>landmark_k_means</code> (<code>"emeans"</code> or <code>"lloyd"</code>).</li>
+<li>
+<code><a href="../reference/find_clusters_gpu_sc.html">find_clusters_gpu_sc()</a></code> takes <code>.verbose</code>; <code>name = NULL</code> names the column after the algorithm.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="breaking-changes-0-8-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-8-0"></a></h3>
+<ul><li>e-means is the default k-means of GPU k-means, Harmony v2 and fast clustering. Results differ at the same seed; <code>k_means_algorithm = "lloyd"</code> gives Lloyd’s back.</li>
+<li>
+<code>local_moving</code> in <code><a href="../reference/leiden_clustering_gpu.html">leiden_clustering_gpu()</a></code> and <code><a href="../reference/params_sc_fast_cluster_gpu.html">params_sc_fast_cluster_gpu()</a></code> defaults to <code>NULL</code>: <code>"queue"</code> for Leiden, <code>"coloured"</code> for Louvain. Louvain results differ at the same seed.</li>
+<li>GPU Harmony v2 estimates lambda per cluster and runs a fixed iteration count under Lloyd’s, following bixverse-r 0.11.0. Results differ at the same seed.</li>
+<li>
+<code><a href="../reference/params_sc_harmony_v2_gpu.html">params_sc_harmony_v2_gpu()</a></code> defaults to <code>fixed = TRUE</code> and loses <code>csr_cube_count</code>, which did nothing.</li>
+<li>MLX fast clustering honours <code>k_means_algorithm</code>; it ran Lloyd’s before. Results differ at the same seed.</li>
+<li>Harmony, BBKNN and fastMNN code batches as bixverse does and error on NA labels. Results can differ at the same seed when the old order was locale dependent.</li>
+<li>
+<code><a href="../reference/harmony_gpu_sc.html">harmony_gpu_sc()</a></code> gains <code>embd_to_use</code> before <code>modality</code>, so a positional <code>modality</code> breaks. A single batch warns and returns the object.</li>
+<li>UMAP, tSNE and PHATE on <code>SingleCells</code> error on a missing embedding instead of warning. With a cached kNN, UMAP takes its <code>k</code> from the graph.</li>
+<li>PCA, Scrublet, SCENIC, NMF and Bonsai refuse peak, tile and protein stores, as in bixverse; SCENIC and NMF warn on gene activity.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-0-8-0">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-8-0"></a></h3>
+<ul><li>SEACells keeps <code>cells_to_keep</code> on the returned <code>MetaCells</code>. Same results.</li>
+<li>SCENIC drops unknown <code>genes_to_take</code> instead of mislabelling the rows.</li>
+<li>PCA loadings carry gene names.</li>
+<li>Scrublet on a subset of cells loads those cells from the cell-based (CSR) store and builds the gene view from them, instead of loading the full genes from the gene-based (CSC) store and subsetting to the cells. Same results.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="dependencies-0-8-0">Dependencies<a class="anchor" aria-label="anchor" href="#dependencies-0-8-0"></a></h3>
+<ul><li>ann-search-rs 0.13.1, manifolds-rs 0.10.2, bixverse-r 0.11.0.</li>
+<li>bixverse &gt;= 0.10.0, manifoldsR &gt;= 0.7.0.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.0" id="bixversegpu-070">bixverse.gpu 0.7.0<a class="anchor" aria-label="anchor" href="#bixversegpu-070"></a></h2>
 <div class="section level3">

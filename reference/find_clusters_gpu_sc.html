@@ -15,7 +15,7 @@ largest cluster."><meta property="og:image" content="https://gregorlueg.github.i
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,9 +74,10 @@ largest cluster.</p>
 <span>  <span class="va">object</span>,</span>
 <span>  cluster_algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"leiden"</span>, <span class="st">"louvain"</span><span class="op">)</span>,</span>
 <span>  res <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  name <span class="op">=</span> <span class="st">"leiden_clustering"</span>,</span>
-<span>  modality <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rna"</span>, <span class="st">"adt"</span>, <span class="st">"wnn"</span><span class="op">)</span>,</span>
+<span>  name <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  modality <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rna"</span>, <span class="st">"adt"</span>, <span class="st">"atac"</span>, <span class="st">"wnn"</span><span class="op">)</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">42L</span>,</span>
+<span>  .verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -99,22 +100,28 @@ largest cluster.</p>
 
 
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
-<dd><p>String. The name to add to the obs table.</p></dd>
+<dd><p>Optional string. The name to add to the obs table. If <code>NULL</code>,
+<code>"&lt;cluster_algorithm&gt;_clustering"</code>.</p></dd>
 
 
 <dt id="arg-modality">modality<a class="anchor" aria-label="anchor" href="#arg-modality"></a></dt>
 <dd><p>String. Which modality's neighbour graph to use. One of
-<code>c("rna", "adt", "wnn")</code>. The two latter options are only available for
-multi-modal objects.</p></dd>
+<code>c("rna", "adt", "atac", "wnn")</code>. <code>"adt"</code> and <code>"wnn"</code> need a
+<code>SingleCellsMultiModal</code>, <code>"atac"</code> a <code>SingleCellsMultiModal</code> or a
+<code>SingleCellsAtac</code>.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
 <dd><p>Integer. For reproducibility.</p></dd>
 
 
+<dt id="arg--verbose">.verbose<a class="anchor" aria-label="anchor" href="#arg--verbose"></a></dt>
+<dd><p>Boolean or integer. Controls verbosity.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Further parameters for <code><a href="leiden_clustering_gpu.html">leiden_clustering_gpu()</a></code>: <code>n_iterations</code>,
-<code>beta</code>, <code>min_gain</code> and <code>local_moving</code>.</p></dd>
+<code>beta</code>, <code>min_gain</code>, <code>local_moving</code> and <code>node_order</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

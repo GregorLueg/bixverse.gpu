@@ -34,6 +34,7 @@ here.
 ``` r
 
 library(bixverse)
+#> The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.
 library(bixverse.gpu)
 library(data.table)
 #> 
@@ -273,8 +274,8 @@ data.table(
 )[, speed_up := round(seconds[1] / seconds, 2)][]
 #>    version seconds speed_up
 #>     <char>   <num>    <num>
-#> 1:     CPU    1.09     1.00
-#> 2:     GPU    1.00     1.09
+#> 1:     CPU    0.64     1.00
+#> 2:     GPU    1.15     0.56
 ```
 
 ## Do the calls agree?
@@ -297,7 +298,7 @@ data.table(
 )
 #>    version precision recall    f1 threshold
 #>     <char>     <num>  <num> <num>     <num>
-#> 1:     CPU     0.664  0.721 0.691    0.2228
+#> 1:     CPU     0.664  0.720 0.691    0.2228
 #> 2:     GPU     0.661  0.718 0.688    0.2228
 ```
 
@@ -327,7 +328,7 @@ cor(
   scrublet_gpu$doublet_scores_obs,
   method = "pearson"
 )
-#> [1] 0.989203
+#> [1] 0.9892223
 ```
 
 The scores correlate, they do not match. Both paths use a randomised SVD

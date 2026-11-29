@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bixverse.gpu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>GPU-accelerated NEBULA</h1>
 
       <p class="author">Gregor Lueg</p>
-      <p class="date">2026-11-16</p>
+      <p class="date">2026-11-29</p>
 
 
       <div class="d-none name"><code></code></div>
@@ -191,8 +191,8 @@
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;    backend seconds</span></span>
 <span><span class="co">#&gt;     &lt;char&gt;   &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:     CPU    0.23</span></span>
-<span><span class="co">#&gt; 2:     GPU    0.31</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:     CPU   0.199</span></span>
+<span><span class="co">#&gt; 2:     GPU   0.283</span></span></code></pre></div>
 </div>
 <section class="level3"><h3 id="how-close-are-they">How close are they?<a class="anchor" aria-label="anchor" href="#how-close-are-they"></a>
 </h3>
@@ -282,12 +282,12 @@
 <span><span class="co">#&gt;                      &lt;char&gt;      &lt;num&gt;      &lt;num&gt;     &lt;num&gt;     &lt;num&gt;</span></span>
 <span><span class="co">#&gt; 1:                    ISG15   4.650378   4.650378 171.20680 171.20680</span></span>
 <span><span class="co">#&gt; 2:                    ISG20   3.663062   3.663062 119.09117 119.09117</span></span>
-<span><span class="co">#&gt; 3: APOBEC3A_ENSG00000128383   3.520193   3.520193 118.75017 118.75017</span></span>
-<span><span class="co">#&gt; 4:                   IFITM3   3.377843   3.377843 115.25370 115.25370</span></span>
-<span><span class="co">#&gt; 5:                   CXCL10   5.614680   5.614680 108.35227 108.35227</span></span>
+<span><span class="co">#&gt; 3: APOBEC3A_ENSG00000128383   3.520192   3.520192 118.75027 118.75027</span></span>
+<span><span class="co">#&gt; 4:                   IFITM3   3.377843   3.377843 115.25372 115.25372</span></span>
+<span><span class="co">#&gt; 5:                   CXCL10   5.614680   5.614680 108.35247 108.35247</span></span>
 <span><span class="co">#&gt; 6:                     IFI6   2.671006   2.671006  88.77986  88.77986</span></span>
 <span><span class="co">#&gt; 7:                     LY6E   3.366099   3.366099  87.34538  87.34538</span></span>
-<span><span class="co">#&gt; 8:                     CCL8   5.968108   5.968108  84.06402  84.06402</span></span></code></pre></div>
+<span><span class="co">#&gt; 8:                     CCL8   5.968109   5.968109  84.06438  84.06438</span></span></code></pre></div>
 </div>
 <p>The interferon response, ISG15, APOBEC3A and CXCL10, identical to the printed precision. The one place the two disagree is the convergence code, on a handful of genes:</p>
 <div class="cell">

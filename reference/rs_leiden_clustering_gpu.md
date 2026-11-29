@@ -34,8 +34,8 @@ rs_leiden_clustering_gpu(edges, weights, n_nodes, leiden_params)
 
   List. Named list with the optional fields `resolution`, `beta`,
   `n_iterations` (negative: until stable), `min_gain`, `refine` (`TRUE`
-  for Leiden, `FALSE` for Louvain), `local_moving` (coarser levels only)
-  and `seed`.
+  for Leiden, `FALSE` for Louvain), `local_moving` and `node_order`
+  (coarser levels only) and `seed`.
 
 ## Value
 

@@ -42,6 +42,7 @@ the same `ScenicGrn` result class, so downstream code
 ``` r
 
 library(bixverse)
+#> The bixverse agent skill at /Users/gregorlueg/.claude/skills/bixverse is from version unknown, the package is 0.10.0. Run `bixverse::install_agent_skill(overwrite = TRUE)` to update it.
 library(bixverse.gpu)
 library(data.table)
 #> 
@@ -313,18 +314,18 @@ tf_gene_dt[, gene_symbol := ensembl_to_symbol[gene]]
 head(tf_gene_dt[order(-importance)], 5L)
 #>                 tf            gene importance pairwise_cor cor_sign tf_symbol
 #>             <char>          <char>      <num>        <num>    <int>    <char>
-#> 1: ENSG00000171223 ENSG00000120129  0.2683848    0.3039920        1      JUNB
-#> 2: ENSG00000269404 ENSG00000168081  0.2413622    0.2517632        1      SPIB
-#> 3: ENSG00000139187 ENSG00000113088  0.2325682    0.2582165        1     KLRG1
-#> 4: ENSG00000269404 ENSG00000136573  0.2166099    0.2426151        1      SPIB
-#> 5: ENSG00000066336 ENSG00000114013  0.2148622    0.3442185        1      SPI1
+#> 1: ENSG00000171223 ENSG00000120129  0.2522718    0.3040194        1      JUNB
+#> 2: ENSG00000139187 ENSG00000113088  0.2317278    0.2582080        1     KLRG1
+#> 3: ENSG00000221869 ENSG00000110203  0.2272481    0.3374732        1     CEBPD
+#> 4: ENSG00000269404 ENSG00000168081  0.2267845    0.2517587        1      SPIB
+#> 5: ENSG00000066336 ENSG00000172243  0.2041099    0.3672329        1      SPI1
 #>    gene_symbol
 #>         <char>
 #> 1:       DUSP1
-#> 2:        PNOC
-#> 3:        GZMK
-#> 4:         BLK
-#> 5:        CD86
+#> 2:        GZMK
+#> 3:       FOLR3
+#> 4:        PNOC
+#> 5:      CLEC7A
 ```
 
 ## MetaCells path
