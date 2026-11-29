@@ -13,7 +13,7 @@
 #' @param embd_to_use String. The embedding to use.
 #' @param cells_to_use Optional string vector. Cell names to include.
 #' @param no_embd_to_use Optional integer. Number of dimensions to keep.
-#' @param modality String. One of `c("rna", "adt")`.
+#' @param modality String. One of `c("rna", "adt", "atac")`.
 #'
 #' @return The embedding matrix, or `NULL` if the embedding is not in the
 #' object.
@@ -26,12 +26,7 @@
   no_embd_to_use,
   modality
 ) {
-  if (modality != "rna" && !S7::S7_inherits(object, SingleCellsMultiModal)) {
-    stop(sprintf(
-      "modality = '%s' is only supported for SingleCellsMultiModal.",
-      modality
-    ))
-  }
+  modality <- bixverse:::.resolve_modality(object, modality)
 
   if (!embd_to_use %in% get_available_embeddings(object, modality = modality)) {
     return(NULL)
@@ -135,8 +130,9 @@
 #' all cells in the object will be used.
 #' @param no_embd_to_use Optional integer. Number of embedding dimensions to
 #' use. If `NULL` all will be used.
-#' @param modality String. One of `c("rna", "adt")`. You can only use `"adt"`
-#' on `SingleCellsMultiModal` class.
+#' @param modality String. One of `c("rna", "adt", "atac")`. `"adt"` needs a
+#' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+#' `SingleCellsAtac`.
 #' @param knn_method String. One of `c("nndescent", "cagra", "exhaustive", "ivf")`.
 #' @param nn_params List. Output of [bixverse.gpu::params_nn_gpu()].
 #' @param k Integer. Number of neighbours.
@@ -161,7 +157,7 @@ generate_gpu_knn_sc <- S7::new_generic(
     embd_to_use = "pca",
     cells_to_use = NULL,
     no_embd_to_use = NULL,
-    modality = c("rna", "adt"),
+    modality = c("rna", "adt", "atac"),
     knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
     nn_params = params_nn_gpu(),
     k = 15L,
@@ -188,7 +184,7 @@ S7::method(generate_gpu_knn_sc, SingleCells) <- function(
   embd_to_use = "pca",
   cells_to_use = NULL,
   no_embd_to_use = NULL,
-  modality = c("rna", "adt"),
+  modality = c("rna", "adt", "atac"),
   knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
   nn_params = params_nn_gpu(),
   k = 15L,
@@ -222,7 +218,7 @@ S7::method(generate_gpu_knn_sc, SingleCells) <- function(
   checkmate::qassert(embd_to_use, "S1")
   checkmate::qassert(cells_to_use, c("S+", "0"))
   checkmate::qassert(no_embd_to_use, c("I1", "0"))
-  checkmate::assertChoice(modality, c("rna", "adt"))
+  checkmate::assertChoice(modality, c("rna", "adt", "atac"))
   checkmate::assertChoice(
     knn_method,
     c("nndescent", "cagra", "exhaustive", "ivf")
@@ -279,8 +275,9 @@ S7::method(generate_gpu_knn_sc, SingleCells) <- function(
 #' @param embd_to_use String. The embedding to use.
 #' @param no_embd_to_use Optional integer. Number of embedding dimensions to
 #' use. If `NULL` all will be used.
-#' @param modality String. One of `c("rna", "adt")`. You can only use `"adt"`
-#' on `SingleCellsMultiModal` class.
+#' @param modality String. One of `c("rna", "adt", "atac")`. `"adt"` needs a
+#' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+#' `SingleCellsAtac`.
 #' @param knn_method String. One of `c("nndescent", "cagra", "exhaustive", "ivf")`.
 #' @param nn_params List. Output of [bixverse.gpu::params_nn_gpu()].
 #' @param k Integer. Number of neighbours.
@@ -309,7 +306,7 @@ find_neighbours_gpu_sc <- S7::new_generic(
     object,
     embd_to_use = "pca",
     no_embd_to_use = NULL,
-    modality = c("rna", "adt"),
+    modality = c("rna", "adt", "atac"),
     knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
     nn_params = params_nn_gpu(),
     k = 15L,
@@ -337,7 +334,7 @@ S7::method(find_neighbours_gpu_sc, SingleCells) <- function(
   object,
   embd_to_use = "pca",
   no_embd_to_use = NULL,
-  modality = c("rna", "adt"),
+  modality = c("rna", "adt", "atac"),
   knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
   nn_params = params_nn_gpu(),
   k = 15L,
@@ -382,7 +379,7 @@ S7::method(find_neighbours_gpu_sc, SingleCells) <- function(
   checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
   checkmate::qassert(embd_to_use, "S1")
   checkmate::qassert(no_embd_to_use, c("I1", "0"))
-  checkmate::assertChoice(modality, c("rna", "adt"))
+  checkmate::assertChoice(modality, c("rna", "adt", "atac"))
   checkmate::assertChoice(
     knn_method,
     c("nndescent", "cagra", "exhaustive", "ivf")
@@ -394,12 +391,7 @@ S7::method(find_neighbours_gpu_sc, SingleCells) <- function(
   checkmate::assertChoice(backend, c("wgpu", "mlx"))
   checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
 
-  if (modality != "rna" && !S7::S7_inherits(object, SingleCellsMultiModal)) {
-    stop(sprintf(
-      "modality = '%s' is only supported for SingleCellsMultiModal.",
-      modality
-    ))
-  }
+  modality <- bixverse:::.resolve_modality(object, modality)
 
   if (!embd_to_use %in% get_available_embeddings(object, modality = modality)) {
     warning("The desired embedding was not found. Returning class as is.")
@@ -513,6 +505,7 @@ S7::method(calculate_pca_gpu_sc, SingleCells) <- function(
 ) {
   backend <- match.arg(backend)
 
+  bixverse:::.refuse_atac_features(object, "calculate_pca_gpu_sc()")
   checkmate::assertClass(object, "bixverse::SingleCells")
   checkmate::qassert(no_pcs, "I1")
   bixverse:::assertScPcaParams(pca_params)
@@ -575,6 +568,9 @@ S7::method(calculate_pca_gpu_sc, SingleCells) <- function(
     )
   )
 
+  # gene names let the h5ad export place the loadings
+  rownames(pca_loadings) <- get_gene_names(object)[selected_hvg + 1L]
+
   object <- set_pca_factors(object, pca_factors)
   object <- set_pca_loadings(object, pca_loadings)
   object <- set_pca_singular_vals(object, singular_values[1:no_pcs])
@@ -604,13 +600,16 @@ S7::method(calculate_pca_gpu_sc, SingleCells) <- function(
 #' @param cluster_algorithm String. One of `c("leiden", "louvain")`.
 #' @param res Numeric. The modularity resolution parameter, see
 #' [leiden_clustering_gpu()].
-#' @param name String. The name to add to the obs table.
+#' @param name Optional string. The name to add to the obs table. If `NULL`,
+#' `"<cluster_algorithm>_clustering"`.
 #' @param modality String. Which modality's neighbour graph to use. One of
-#' `c("rna", "adt", "wnn")`. The two latter options are only available for
-#' multi-modal objects.
+#' `c("rna", "adt", "atac", "wnn")`. `"adt"` and `"wnn"` need a
+#' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+#' `SingleCellsAtac`.
 #' @param seed Integer. For reproducibility.
+#' @param .verbose Boolean or integer. Controls verbosity.
 #' @param ... Further parameters for [leiden_clustering_gpu()]: `n_iterations`,
-#' `beta`, `min_gain` and `local_moving`.
+#' `beta`, `min_gain`, `local_moving` and `node_order`.
 #'
 #' @returns The object with the added clustering in the obs table.
 #'
@@ -622,9 +621,10 @@ find_clusters_gpu_sc <- S7::new_generic(
     object,
     cluster_algorithm = c("leiden", "louvain"),
     res = 1.0,
-    name = "leiden_clustering",
-    modality = c("rna", "adt", "wnn"),
+    name = NULL,
+    modality = c("rna", "adt", "atac", "wnn"),
     seed = 42L,
+    .verbose = TRUE,
     ...
   ) {
     assert_gpu()
@@ -644,9 +644,10 @@ S7::method(find_clusters_gpu_sc, SingleCells) <- function(
   object,
   cluster_algorithm = c("leiden", "louvain"),
   res = 1.0,
-  name = "leiden_clustering",
-  modality = c("rna", "adt", "wnn"),
+  name = NULL,
+  modality = c("rna", "adt", "atac", "wnn"),
   seed = 42L,
+  .verbose = TRUE,
   ...
 ) {
   .find_clusters_gpu(
@@ -656,6 +657,7 @@ S7::method(find_clusters_gpu_sc, SingleCells) <- function(
     name = name,
     modality = match.arg(modality),
     seed = seed,
+    .verbose = .verbose,
     ...
   )
 }
@@ -671,9 +673,10 @@ S7::method(find_clusters_gpu_sc, SingleCellsSubset) <- function(
   object,
   cluster_algorithm = c("leiden", "louvain"),
   res = 1.0,
-  name = "leiden_clustering",
-  modality = c("rna", "adt", "wnn"),
+  name = NULL,
+  modality = c("rna", "adt", "atac", "wnn"),
   seed = 42L,
+  .verbose = TRUE,
   ...
 ) {
   .find_clusters_gpu(
@@ -683,6 +686,7 @@ S7::method(find_clusters_gpu_sc, SingleCellsSubset) <- function(
     name = name,
     modality = match.arg(modality),
     seed = seed,
+    .verbose = .verbose,
     ...
   )
 }
@@ -694,9 +698,10 @@ S7::method(find_clusters_gpu_sc, SingleCellsSubset) <- function(
 #' @param object `SingleCells` or `SingleCellsSubset` class.
 #' @param cluster_algorithm String. One of `c("leiden", "louvain")`.
 #' @param res Numeric. The modularity resolution parameter.
-#' @param name String. The name of the obs column.
-#' @param modality String. One of `c("rna", "adt", "wnn")`.
+#' @param name Optional string. The name of the obs column.
+#' @param modality String. One of `c("rna", "adt", "atac", "wnn")`.
 #' @param seed Integer. For reproducibility.
+#' @param .verbose Boolean or integer. Controls verbosity.
 #' @param ... Passed to [leiden_clustering_gpu()].
 #'
 #' @return The object with the added clustering in the obs table.
@@ -709,24 +714,22 @@ S7::method(find_clusters_gpu_sc, SingleCellsSubset) <- function(
   name,
   modality,
   seed,
+  .verbose,
   ...
 ) {
+  if (is.null(name)) {
+    name <- sprintf("%s_clustering", cluster_algorithm)
+  }
+
   # checks
   checkmate::assertChoice(cluster_algorithm, c("leiden", "louvain"))
   checkmate::qassert(res, "N1")
   checkmate::qassert(name, "S1")
-  checkmate::assertChoice(modality, c("rna", "adt", "wnn"))
+  checkmate::assertChoice(modality, c("rna", "adt", "atac", "wnn"))
   checkmate::qassert(seed, "I1")
+  checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
 
-  if (
-    modality != "rna" &&
-      !S7::S7_inherits(object, bixverse::SingleCellsMultiModal)
-  ) {
-    stop(sprintf(
-      "modality = '%s' is only supported for SingleCellsMultiModal.",
-      modality
-    ))
-  }
+  modality <- bixverse:::.resolve_modality(object, modality)
 
   # the labels are written back aligned to the kept cells, so a graph over a
   # different cell set silently mislabels
@@ -741,6 +744,14 @@ S7::method(find_clusters_gpu_sc, SingleCellsSubset) <- function(
       )
     )
     return(object)
+  }
+
+  if (.verbose) {
+    message(sprintf(
+      "Running %s clustering at resolution %s.",
+      cluster_algorithm,
+      res
+    ))
   }
 
   clusters <- leiden_clustering_gpu(
@@ -1228,6 +1239,8 @@ S7::method(scrublet_gpu_sc, SingleCells) <- function(
   return_pairs = FALSE,
   .verbose = TRUE
 ) {
+  bixverse:::.check_rna_counts(object, "scrublet_gpu_sc()", refuse = TRUE)
+
   # checks
   checkmate::assertTRUE(S7::S7_inherits(object, bixverse::SingleCells))
   assertScrubletGpu(scrublet_params)

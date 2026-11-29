@@ -761,15 +761,15 @@ expect_warning(
 
 ## umap_gpu_sc ----------------------------------------------------------------
 
-### warning on missing embedding -----------------------------------------------
+### error on missing embedding -------------------------------------------------
 
-expect_warning(
+expect_error(
   current = umap_gpu_sc(
     object = sc_obj_plain,
     embd_to_use = "fake_embd",
     .verbose = FALSE
   ),
-  info = "umap_gpu_sc - warning when embedding not found"
+  info = "umap_gpu_sc - error when embedding not found"
 )
 
 ### standard run (uses cached kNN) ---------------------------------------------
@@ -849,15 +849,15 @@ expect_true(
 
 ## tsne_gpu_sc ----------------------------------------------------------------
 
-### warning on missing embedding -----------------------------------------------
+### error on missing embedding -------------------------------------------------
 
-expect_warning(
+expect_error(
   current = tsne_gpu_sc(
     object = sc_obj_plain,
     embd_to_use = "fake_embd",
     .verbose = FALSE
   ),
-  info = "tsne_gpu_sc - warning when embedding not found"
+  info = "tsne_gpu_sc - error when embedding not found"
 )
 
 ### standard run (fresh GPU kNN sized to perplexity) ---------------------------
@@ -897,15 +897,15 @@ expect_true(
 
 ## phate_gpu_sc ----------------------------------------------------------------
 
-### warning on missing embedding -----------------------------------------------
+### error on missing embedding -------------------------------------------------
 
-expect_warning(
+expect_error(
   current = phate_gpu_sc(
     object = sc_obj_plain,
     embd_to_use = "fake_embd",
     .verbose = FALSE
   ),
-  info = "phate_gpu_sc - warning when embedding not found"
+  info = "phate_gpu_sc - error when embedding not found"
 )
 
 ### standard run (fresh GPU kNN at the search width) ---------------------------

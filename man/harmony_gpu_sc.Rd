@@ -7,7 +7,8 @@
 harmony_gpu_sc(
   object,
   batch_column,
-  modality = c("rna", "adt"),
+  embd_to_use = "pca",
+  modality = c("rna", "adt", "atac"),
   harmony_params = params_sc_harmony_v2_gpu(),
   seed = 42L,
   backend = c("wgpu", "mlx"),
@@ -20,8 +21,12 @@ harmony_gpu_sc(
 \item{batch_column}{String. Column name in the object containing the batch
 labels.}
 
-\item{modality}{String. One of \code{c("rna", "adt")}. You can only use \code{"adt"}
-on \code{SingleCellsMultiModal} class.}
+\item{embd_to_use}{String. The embedding to correct, \code{"pca"} or any other
+cached embedding.}
+
+\item{modality}{String. One of \code{c("rna", "adt", "atac")}. \code{"adt"} needs a
+\code{SingleCellsMultiModal}, \code{"atac"} a \code{SingleCellsMultiModal} or a
+\code{SingleCellsAtac}.}
 
 \item{harmony_params}{List. Output of \code{\link[=params_sc_harmony_v2_gpu]{params_sc_harmony_v2_gpu()}}.}
 
@@ -36,8 +41,9 @@ Apple Silicon via MLX and needs a build with the MLX backend, see
 verbosity.}
 }
 \value{
-The object with a \code{"harmony_gpu"} embedding added. If no PCA
-embeddings are found, returns the object unchanged with a warning.
+The object with a \code{"harmony_gpu"} embedding added. If the
+embedding is not found or the batch column holds a single batch, returns
+the object unchanged with a warning.
 }
 \description{
 A GPU-accelerated version of Harmony v2 by Patikas et al., 2026,

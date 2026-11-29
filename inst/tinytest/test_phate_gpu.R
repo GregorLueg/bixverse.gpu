@@ -16,6 +16,7 @@ expect_equal(
     graph_symmetry = "additive",
     n_landmarks = 2048L,
     landmark_method = "spectral",
+    landmark_k_means = "emeans",
     n_svd = NULL,
     t_max = 100L,
     t_custom = NULL,

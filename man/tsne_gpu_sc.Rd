@@ -10,7 +10,7 @@ tsne_gpu_sc(
   embd_to_use = "pca",
   slot_name = "tsne",
   no_embd_to_use = NULL,
-  modality = c("rna", "adt", "wnn"),
+  modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   perplexity = 20,
   approx_type = c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k"),
@@ -39,8 +39,9 @@ Defaults to \code{"tsne"}.}
 use. If \code{NULL}, all will be used.}
 
 \item{modality}{String. On which modality to run t-SNE. One of
-\code{c("rna", "adt", "wnn")}. The two latter options are only available on
-\code{SingleCellsMultiModal}.}
+\code{c("rna", "adt", "atac", "wnn")}. \code{"adt"} and \code{"wnn"} need a
+\code{SingleCellsMultiModal}, \code{"atac"} a \code{SingleCellsMultiModal} or a
+\code{SingleCellsAtac}.}
 
 \item{n_dim}{Integer. Number of t-SNE dimensions. Currently only \code{2L} is
 supported. Defaults to \code{2L}.}
@@ -71,7 +72,7 @@ kNN search and the \code{"fft_3k_gpu"} optimiser to MLX, see \code{\link[=tsne_g
 }
 \value{
 The object with a \code{"tsne"} embedding added. If the requested
-embedding is missing, returns the object unchanged with a warning.
+embedding is missing, errors.
 }
 \description{
 GPU-accelerated counterpart to \code{\link[bixverse:tsne_sc]{bixverse::tsne_sc()}}. Runs \code{\link[=tsne_gpu]{tsne_gpu()}} on

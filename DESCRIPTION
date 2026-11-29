@@ -3,7 +3,7 @@ Title:
     GPU-accelerated methods via cubecl and WGPU for the bixverse with general
     methods such as k-means and correlations and a lot of methods specific for
     single cell analysis acceleration.
-Version: 0.7.0
+Version: 0.8.0
 Authors@R: 
     person(
         given = "Gregor", 
@@ -30,12 +30,12 @@ Suggests:
     quarto,
     tinytest
 Imports: 
-    bixverse (>= 0.9.1),
+    bixverse (>= 0.10.0),
     checkmate,
     data.table,
     lifecycle,
     magrittr,
-    manifoldsR (>= 0.6.0),
+    manifoldsR (>= 0.7.0),
     purrr,
     qs2,
     rextendr,

@@ -15,7 +15,7 @@
 
 \item{no_embd_to_use}{Optional integer. Number of dimensions to keep.}
 
-\item{modality}{String. One of \code{c("rna", "adt")}.}
+\item{modality}{String. One of \code{c("rna", "adt", "atac")}.}
 }
 \value{
 The embedding matrix, or \code{NULL} if the embedding is not in the

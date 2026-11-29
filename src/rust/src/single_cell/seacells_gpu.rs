@@ -1,29 +1,26 @@
 //! GPU-accelerated SEACells.
 //!
-//! Mirrors `bixverse::rs_get_seacells` step for step. Both Frank-Wolfe solves,
-//! the B-gradient argmin and the per-cell A columns, move to the device; kernel
-//! construction, archetype initialisation, the `K²B` bookkeeping and the RSS
-//! evaluation stay on the CPU inside `bixverse-rs`. Each solve falls back to its
-//! CPU sibling for that iteration when no workgroup tier covers `k`. The
-//! aggregation into meta cell pseudo-bulk is the same CPU reader-based path the
-//! CPU wrapper uses. With `backend = "mlx"` the fit runs on MLX instead.
+//! Mirrors `bixverse::rs_get_seacells`: the cell mapping, kNN rebuild and
+//! aggregation are `seacells_on_store_with` from `bixverse-rs`, only the fit is
+//! swapped. Both Frank-Wolfe solves, the B-gradient argmin and the per-cell A
+//! columns, move to the device; kernel construction, archetype initialisation,
+//! the `K²B` bookkeeping and the RSS evaluation stay on the CPU. Each solve
+//! falls back to its CPU sibling for that iteration when no workgroup tier
+//! covers `k`. With `backend = "mlx"` the fit runs on MLX instead.
 
 use crate::{parse_backend, Backend};
 use bixverse_r::gpu::sc_gpu::seacells_gpu::seacells_fit_gpu;
 use bixverse_r::prelude::*;
 use bixverse_r::sc_r_wrappers::assignments_to_r_list;
-use bixverse_r::single_cell::mc_generation::cell_aggregation_utils::{
-    aggregate_meta_cells, remap_assignments_to_original, remap_metacells_to_original,
-};
+use bixverse_r::single_cell::mc_generation::generate::seacells_on_store_with;
 use bixverse_r::single_cell::mc_generation::seacells::SEACellsParams;
 use cubecl::wgpu::WgpuDevice;
 use extendr_api::*;
-use std::time::Instant;
 
 #[cfg(mlx_available)]
 use bixverse_r::mlx::sc::seacells::seacells_fit_mlx;
 
-use crate::single_cell::sc_utils::{knn_data_to_rust, resolve_cell_mapping, subset_embedding};
+use crate::single_cell::sc_utils::knn_data_to_rust;
 
 /////////////
 // extendr //
@@ -90,204 +87,91 @@ fn rs_seacells_gpu(
 ) -> Result<List> {
     let backend = parse_backend(backend)?;
 
-    let start_seacell = Instant::now();
-
     let seacells_params = SEACellsParams::from_r_list(seacells_params)?;
-    let verbosity = parse_verbosity_level(verbose);
-    let knn_provided = knn_data != Nullable::Null;
-
-    let reader = ParallelSparseReader::new(&f_path).to_extendr()?;
-
-    if cells_to_use.is_some() && knn_provided {
-        println!(
-            "[WARNING!] 'knn_data' is ignored when 'cells_to_use' is set; the kNN graph will be regenerated on the subset"
-        );
-    }
-
-    let mapping = resolve_cell_mapping(
-        cells_to_keep.as_deref(),
-        cells_to_use.as_deref(),
-        embd.nrows(),
-        reader.get_header().total_cells,
-    )?;
-
-    let embd_mat = match &mapping.rows_to_use {
-        Some(rows_to_use) => {
-            if verbosity.normal_verbosity() {
-                println!(
-                    "Subsetting to {} cells (from {} QC-passing cells)",
-                    rows_to_use.len(),
-                    embd.nrows()
-                );
-            }
-            subset_embedding(&embd, rows_to_use)
+    let embd = r_matrix_to_faer_fp32(&embd);
+    let knn = match knn_data {
+        Nullable::NotNull(l) => {
+            let (idx, dist, _, _) = knn_data_to_rust(l)?;
+            Some((idx, dist))
         }
-        None => r_matrix_to_faer_fp32(&embd),
+        Nullable::Null => None,
     };
+    let knn = knn.as_ref().map(|(i, d)| (i.as_slice(), d.as_slice()));
+    let cells_to_keep = cells_to_keep.map(|v| v.r_int_convert());
+    let cells_to_use = cells_to_use.map(|v| v.r_int_convert());
 
-    let is_subset = mapping.needs_subsetting();
-    let subset_to_orig = mapping.subset_to_orig;
-    let n_total_cells = mapping.n_total;
-
-    let (knn_indices, knn_dist) = if knn_provided && !is_subset {
-        if verbosity.normal_verbosity() {
-            println!("Using provided kNN graph.")
-        }
-
-        let knn_data = knn_data
-            .into_robj()
-            .as_list()
-            .ok_or_else(|| Error::Other("'knn_data' is not a list".into()))?;
-        let (knn_indices, knn_dist, _, _) = knn_data_to_rust(knn_data)?;
-
-        if knn_indices.len() != embd_mat.nrows() {
-            return Err(format!(
-                "kNN indices have {} rows but embedding has {}",
-                knn_indices.len(),
-                embd_mat.nrows()
-            )
-            .into());
-        }
-
-        (knn_indices, knn_dist)
-    } else {
-        let start_knn = Instant::now();
-
-        if verbosity.normal_verbosity() {
-            println!("Regenerating kNN graph.")
-        }
-
-        let (knn_indices, knn_dist) = generate_knn_with_dist(
-            embd_mat.as_ref(),
-            &seacells_params.knn_params,
-            true,
-            false,
-            seed,
-            verbosity.detailed_verbosity(),
-        )
-        .to_extendr()?;
-        let knn_dist = knn_dist.ok_or_else(|| {
-            Error::Other("kNN generation returned no distances despite being asked for".into())
-        })?;
-
-        if verbosity.normal_verbosity() {
-            println!(
-                "kNN generation done in : {:.2?} with {}",
-                start_knn.elapsed(),
-                seacells_params.knn_params.knn_method
-            );
-        }
-
-        (knn_indices, knn_dist)
-    };
-
-    let (assignments_raw, groups_raw, archetypes_raw, rss) = match backend {
+    let res = match backend {
         #[cfg(mlx_available)]
-        Backend::Mlx => seacells_fit_mlx(
-            embd_mat.as_ref(),
-            &knn_indices,
-            &knn_dist,
+        Backend::Mlx => seacells_on_store_with(
+            &f_path,
+            embd.as_ref(),
+            knn,
+            cells_to_keep.as_deref(),
+            cells_to_use.as_deref(),
             &seacells_params,
+            target_size as f32,
             seed,
             verbose,
+            |e, idx, dist| seacells_fit_mlx(e, idx, dist, &seacells_params, seed, verbose),
         )
         .to_extendr()?,
         #[cfg(not(mlx_available))]
         Backend::Mlx => unreachable!("parse_backend rejects mlx without the MLX build"),
         Backend::Wgpu => {
             let device: WgpuDevice = Default::default();
-            let res = seacells_fit_gpu(
-                embd_mat.as_ref(),
-                &knn_indices,
-                &knn_dist,
+            let res = seacells_on_store_with(
+                &f_path,
+                embd.as_ref(),
+                knn,
+                cells_to_keep.as_deref(),
+                cells_to_use.as_deref(),
                 &seacells_params,
+                target_size as f32,
                 seed,
-                device.clone().into(),
                 verbose,
+                |e, idx, dist| {
+                    seacells_fit_gpu(
+                        e,
+                        idx,
+                        dist,
+                        &seacells_params,
+                        seed,
+                        device.clone().into(),
+                        verbose,
+                    )
+                },
             )
             .to_extendr()?;
 
             // force VRAM memory clean up to avoid memory leaks
-            let client = cubecl::Device::from(device.clone()).client();
+            let client = cubecl::Device::from(device).client();
             let _ = client.memory_cleanup();
             res
         }
     };
 
-    // Archetype initialisation dedups, so the fit can come back with fewer
-    // archetypes than `n_sea_cells` were requested. Key everything off what came
-    // back rather than off the requested count.
-    let k = archetypes_raw.len();
-
-    let mut id_remap: Vec<Option<usize>> = vec![None; k];
-    let mut groups_kept: Vec<Vec<usize>> = Vec::new();
-    let mut archetypes_kept: Vec<usize> = Vec::new();
-
-    for (old_id, group) in groups_raw.into_iter().enumerate() {
-        if !group.is_empty() {
-            id_remap[old_id] = Some(groups_kept.len());
-            archetypes_kept.push(archetypes_raw[old_id]);
-            groups_kept.push(group);
+    let mut assignments = vec![None; res.base.n_total];
+    for (mc, cells) in res.base.metacells.iter().enumerate() {
+        for &cell in cells {
+            assignments[cell] = Some(mc);
         }
     }
-
-    if verbosity.normal_verbosity() && groups_kept.len() < seacells_params.n_sea_cells {
-        println!(
-            "Dropped {} empty archetype(s); keeping {} of {} requested",
-            seacells_params.n_sea_cells - groups_kept.len(),
-            groups_kept.len(),
-            seacells_params.n_sea_cells
-        );
-    }
-
-    let assignments_subset_opt: Vec<Option<usize>> =
-        assignments_raw.iter().map(|&old| id_remap[old]).collect();
-
-    // Always remap: the aggregation reader and R both work in original space.
-    let assignments_full: Vec<Option<usize>> =
-        remap_assignments_to_original(&assignments_subset_opt, &subset_to_orig, n_total_cells);
-
-    let archetypes_original: Vec<usize> = archetypes_kept
-        .iter()
-        .map(|&idx| subset_to_orig[idx])
-        .collect();
-
-    let assignment_list = assignments_to_r_list(&assignments_full, n_total_cells);
-
-    if verbosity.normal_verbosity() {
-        println!("Aggregating meta cells.");
-    }
-
-    let metacells_original: Vec<Vec<usize>> = remap_metacells_to_original(
-        &groups_kept.iter().map(|v| v.as_slice()).collect::<Vec<_>>(),
-        &subset_to_orig,
-    );
-
-    let metacells_refs: Vec<&[usize]> = metacells_original.iter().map(|v| v.as_slice()).collect();
-
-    let n_genes = reader.get_header().total_genes;
-
-    let aggregated: CompressedSparseData2<u32, f32> =
-        aggregate_meta_cells(&reader, &metacells_refs, target_size as f32, n_genes).to_extendr()?;
-
-    if verbosity.normal_verbosity() {
-        println!("SEACells (GPU) found in : {:.2?}", start_seacell.elapsed());
-    }
+    let aggregated = res.base.aggregated;
+    let norm_counts = aggregated
+        .data_2
+        .ok_or_else(|| Error::Other("aggregation returned no normalised counts".into()))?;
 
     Ok(list!(
-        assignments = assignment_list,
+        assignments = assignments_to_r_list(&assignments, res.base.n_total),
         aggregated = list!(
             indptr = aggregated.indptr.r_int_convert(),
             indices = aggregated.indices.r_int_convert(),
             raw_counts = aggregated.data.r_int_convert(),
-            norm_counts = aggregated
-                .data_2
-                .ok_or_else(|| Error::Other("aggregation returned no normalised counts".into()))?
-                .r_float_convert(),
+            norm_counts = norm_counts.r_float_convert(),
             nrow = aggregated.shape.0,
             ncol = aggregated.shape.1
         ),
-        rss = rss,
-        archetypes = archetypes_original.r_int_convert()
+        rss = res.rss,
+        archetypes = res.archetypes.r_int_convert()
     ))
 }

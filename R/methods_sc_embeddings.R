@@ -27,8 +27,9 @@
 #' @param no_embd_to_use Optional integer. Number of embedding dimensions to
 #' use. If `NULL`, all will be used.
 #' @param modality String. On which modality to run UMAP. One of
-#' `c("rna", "adt", "wnn")`. The two latter options are only available on
-#' `SingleCellsMultiModal`.
+#' `c("rna", "adt", "atac", "wnn")`. `"adt"` and `"wnn"` need a
+#' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+#' `SingleCellsAtac`.
 #' @param n_dim Integer. Number of UMAP dimensions. Defaults to `2L`.
 #' @param k Integer. Number of nearest neighbours. Defaults to `15L`.
 #' @param min_dist Numeric. Minimum distance between embedded points. Defaults
@@ -42,13 +43,13 @@
 #' [params_umap_gpu()].
 #' @param seed Integer. For reproducibility.
 #' @param backend String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN
-#' search and the `"adam_gpu"` optimiser on MLX, see [umap_gpu()]. The CPU
-#' optimisers (`"adam_parallel"`, `"sgd"`, `"sgd_parallel"`, `"adam"`) stay on
-#' the CPU.
+#' search and the `"adam_gpu"` optimiser on MLX, see [umap_gpu()].
+#' `"adam_v06_gpu"` stays on WGPU. The CPU optimisers (`"adam_parallel"`,
+#' `"adam_v06"`, `"sgd"`, `"sgd_parallel"`, `"adam"`) stay on the CPU.
 #' @param .verbose Boolean or integer. Controls verbosity.
 #'
 #' @return The object with a `"umap"` embedding added. If the requested
-#' embedding is missing, returns the object unchanged with a warning.
+#' embedding is missing, errors.
 #'
 #' @seealso [umap_gpu()], [bixverse::umap_sc()], [tsne_gpu_sc()]
 #'
@@ -64,7 +65,7 @@ umap_gpu_sc <- S7::new_generic(
     embd_to_use = "pca",
     slot_name = "umap",
     no_embd_to_use = NULL,
-    modality = c("rna", "adt", "wnn"),
+    modality = c("rna", "adt", "atac", "wnn"),
     n_dim = 2L,
     k = 15L,
     min_dist = 0.5,
@@ -93,7 +94,7 @@ S7::method(umap_gpu_sc, SingleCells) <- function(
   embd_to_use = "pca",
   slot_name = "umap",
   no_embd_to_use = NULL,
-  modality = c("rna", "adt", "wnn"),
+  modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   k = 15L,
   min_dist = 0.5,
@@ -124,49 +125,18 @@ S7::method(umap_gpu_sc, SingleCells) <- function(
   checkmate::assertChoice(backend, c("wgpu", "mlx"))
   checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
 
-  if (modality != "rna" && !S7::S7_inherits(object, SingleCellsMultiModal)) {
-    stop(sprintf(
-      "modality = '%s' is only supported for SingleCellsMultiModal.",
-      modality
-    ))
-  }
-
-  cache_modality <- if (modality == "wnn") "rna" else modality
-
-  # embedding
-  available <- get_available_embeddings(object, modality = cache_modality)
-  if (!(embd_to_use %in% available)) {
-    warning(sprintf(
-      "Embedding '%s' not found on the object. Returning object as is.",
-      embd_to_use
-    ))
-    return(object)
-  }
-
-  # hard tier: the manifold is written back onto the object, and it is read
-  # from `cache_modality` while the kNN comes from `modality`
-  assert_sc_state(object, artefacts = embd_to_use, modality = cache_modality)
-  if (modality == "wnn" || use_knn) {
-    assert_sc_state(object, artefacts = "knn", modality = modality)
-  }
-  embd <- get_embedding(
-    x = object,
-    embd_name = embd_to_use,
-    modality = cache_modality
+  inputs <- bixverse:::.manifold_inputs(
+    object = object,
+    use_knn = use_knn,
+    embd_to_use = embd_to_use,
+    no_embd_to_use = no_embd_to_use,
+    modality = modality,
+    k = k
   )
-  if (!is.null(no_embd_to_use)) {
-    to_take <- min(c(no_embd_to_use, ncol(embd)))
-    embd <- embd[, 1:to_take]
-  }
-
-  # knn
-  knn <- if (modality == "wnn") {
-    bixverse:::.get_manifoldsr_knn_from_wnn(x = object)
-  } else if (use_knn) {
-    bixverse:::.get_manifoldsr_knn(x = object, modality = modality)
-  } else {
-    NULL
-  }
+  embd <- inputs$embd
+  knn <- inputs$knn
+  cache_modality <- inputs$cache_modality
+  k <- inputs$k
 
   if (.verbose) {
     message("Running GPU UMAP.")
@@ -232,8 +202,9 @@ S7::method(umap_gpu_sc, SingleCells) <- function(
 #' @param no_embd_to_use Optional integer. Number of embedding dimensions to
 #' use. If `NULL`, all will be used.
 #' @param modality String. On which modality to run t-SNE. One of
-#' `c("rna", "adt", "wnn")`. The two latter options are only available on
-#' `SingleCellsMultiModal`.
+#' `c("rna", "adt", "atac", "wnn")`. `"adt"` and `"wnn"` need a
+#' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+#' `SingleCellsAtac`.
 #' @param n_dim Integer. Number of t-SNE dimensions. Currently only `2L` is
 #' supported. Defaults to `2L`.
 #' @param perplexity Numeric. Perplexity parameter. Typical values between 5
@@ -254,7 +225,7 @@ S7::method(umap_gpu_sc, SingleCells) <- function(
 #' @param .verbose Boolean or integer. Controls verbosity.
 #'
 #' @return The object with a `"tsne"` embedding added. If the requested
-#' embedding is missing, returns the object unchanged with a warning.
+#' embedding is missing, errors.
 #'
 #' @seealso [tsne_gpu()], [bixverse::tsne_sc()], [umap_gpu_sc()]
 #'
@@ -270,7 +241,7 @@ tsne_gpu_sc <- S7::new_generic(
     embd_to_use = "pca",
     slot_name = "tsne",
     no_embd_to_use = NULL,
-    modality = c("rna", "adt", "wnn"),
+    modality = c("rna", "adt", "atac", "wnn"),
     n_dim = 2L,
     perplexity = 20.0,
     approx_type = c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k"),
@@ -298,7 +269,7 @@ S7::method(tsne_gpu_sc, SingleCells) <- function(
   embd_to_use = "pca",
   slot_name = "tsne",
   no_embd_to_use = NULL,
-  modality = c("rna", "adt", "wnn"),
+  modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   perplexity = 20.0,
   approx_type = c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k"),
@@ -327,49 +298,16 @@ S7::method(tsne_gpu_sc, SingleCells) <- function(
   checkmate::assertChoice(backend, c("wgpu", "mlx"))
   checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
 
-  if (modality != "rna" && !S7::S7_inherits(object, SingleCellsMultiModal)) {
-    stop(sprintf(
-      "modality = '%s' is only supported for SingleCellsMultiModal.",
-      modality
-    ))
-  }
-
-  cache_modality <- if (modality == "wnn") "rna" else modality
-
-  # embedding
-  available <- get_available_embeddings(object, modality = cache_modality)
-  if (!(embd_to_use %in% available)) {
-    warning(sprintf(
-      "Embedding '%s' not found on the object. Returning object as is.",
-      embd_to_use
-    ))
-    return(object)
-  }
-
-  # hard tier: the manifold is written back onto the object, and it is read
-  # from `cache_modality` while the kNN comes from `modality`
-  assert_sc_state(object, artefacts = embd_to_use, modality = cache_modality)
-  if (modality == "wnn" || use_knn) {
-    assert_sc_state(object, artefacts = "knn", modality = modality)
-  }
-  embd <- get_embedding(
-    x = object,
-    embd_name = embd_to_use,
-    modality = cache_modality
+  inputs <- bixverse:::.manifold_inputs(
+    object = object,
+    use_knn = use_knn,
+    embd_to_use = embd_to_use,
+    no_embd_to_use = no_embd_to_use,
+    modality = modality
   )
-  if (!is.null(no_embd_to_use)) {
-    to_take <- min(c(no_embd_to_use, ncol(embd)))
-    embd <- embd[, 1:to_take]
-  }
-
-  # knn - default is regenerate on GPU so perplexity drives k
-  knn <- if (modality == "wnn") {
-    bixverse:::.get_manifoldsr_knn_from_wnn(x = object)
-  } else if (use_knn) {
-    bixverse:::.get_manifoldsr_knn(x = object, modality = modality)
-  } else {
-    NULL
-  }
+  embd <- inputs$embd
+  knn <- inputs$knn
+  cache_modality <- inputs$cache_modality
 
   if (.verbose) {
     message("Running GPU t-SNE.")
@@ -432,8 +370,9 @@ S7::method(tsne_gpu_sc, SingleCells) <- function(
 #' @param no_embd_to_use Optional integer. Number of embedding dimensions to
 #' use. If `NULL`, all will be used.
 #' @param modality String. On which modality to run PHATE. One of
-#' `c("rna", "adt", "wnn")`. The two latter options are only available on
-#' `SingleCellsMultiModal`.
+#' `c("rna", "adt", "atac", "wnn")`. `"adt"` and `"wnn"` need a
+#' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+#' `SingleCellsAtac`.
 #' @param n_dim Integer. Number of PHATE dimensions. Defaults to `2L`.
 #' @param k Integer. Number of nearest neighbours that set the kernel
 #' bandwidth. Defaults to `5L`.
@@ -449,7 +388,7 @@ S7::method(tsne_gpu_sc, SingleCells) <- function(
 #' @param .verbose Boolean or integer. Controls verbosity.
 #'
 #' @return The object with a `"phate"` embedding added. If the requested
-#' embedding is missing, returns the object unchanged with a warning.
+#' embedding is missing, errors.
 #'
 #' @seealso [phate_gpu()], [bixverse::phate_sc()], [umap_gpu_sc()]
 #'
@@ -465,7 +404,7 @@ phate_gpu_sc <- S7::new_generic(
     embd_to_use = "pca",
     slot_name = "phate",
     no_embd_to_use = NULL,
-    modality = c("rna", "adt", "wnn"),
+    modality = c("rna", "adt", "atac", "wnn"),
     n_dim = 2L,
     k = 5L,
     knn_method = c("ivf", "exhaustive", "nndescent"),
@@ -492,7 +431,7 @@ S7::method(phate_gpu_sc, SingleCells) <- function(
   embd_to_use = "pca",
   slot_name = "phate",
   no_embd_to_use = NULL,
-  modality = c("rna", "adt", "wnn"),
+  modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   k = 5L,
   knn_method = c("ivf", "exhaustive", "nndescent"),
@@ -519,49 +458,16 @@ S7::method(phate_gpu_sc, SingleCells) <- function(
   checkmate::assertChoice(backend, c("wgpu", "mlx"))
   checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
 
-  if (modality != "rna" && !S7::S7_inherits(object, SingleCellsMultiModal)) {
-    stop(sprintf(
-      "modality = '%s' is only supported for SingleCellsMultiModal.",
-      modality
-    ))
-  }
-
-  cache_modality <- if (modality == "wnn") "rna" else modality
-
-  # embedding
-  available <- get_available_embeddings(object, modality = cache_modality)
-  if (!(embd_to_use %in% available)) {
-    warning(sprintf(
-      "Embedding '%s' not found on the object. Returning object as is.",
-      embd_to_use
-    ))
-    return(object)
-  }
-
-  # hard tier: the manifold is written back onto the object, and it is read
-  # from `cache_modality` while the kNN comes from `modality`
-  assert_sc_state(object, artefacts = embd_to_use, modality = cache_modality)
-  if (modality == "wnn" || use_knn) {
-    assert_sc_state(object, artefacts = "knn", modality = modality)
-  }
-  embd <- get_embedding(
-    x = object,
-    embd_name = embd_to_use,
-    modality = cache_modality
+  inputs <- bixverse:::.manifold_inputs(
+    object = object,
+    use_knn = use_knn,
+    embd_to_use = embd_to_use,
+    no_embd_to_use = no_embd_to_use,
+    modality = modality
   )
-  if (!is.null(no_embd_to_use)) {
-    to_take <- min(c(no_embd_to_use, ncol(embd)))
-    embd <- embd[, 1:to_take]
-  }
-
-  # knn - default is regenerate on GPU at the PHATE search width
-  knn <- if (modality == "wnn") {
-    bixverse:::.get_manifoldsr_knn_from_wnn(x = object)
-  } else if (use_knn) {
-    bixverse:::.get_manifoldsr_knn(x = object, modality = modality)
-  } else {
-    NULL
-  }
+  embd <- inputs$embd
+  knn <- inputs$knn
+  cache_modality <- inputs$cache_modality
 
   if (.verbose) {
     message("Running GPU PHATE.")
@@ -669,6 +575,8 @@ S7::method(bonsai_gpu_sc, SingleCells) <- function(
   bonsai_params = bixverse::params_sc_bonsai(),
   .verbose = TRUE
 ) {
+  bixverse:::.check_rna_counts(object, "bonsai_gpu_sc()", refuse = TRUE)
+
   # checks
   checkmate::assertTRUE(S7::S7_inherits(object, bixverse::SingleCells))
 

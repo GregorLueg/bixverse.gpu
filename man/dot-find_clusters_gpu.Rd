@@ -4,7 +4,16 @@
 \alias{.find_clusters_gpu}
 \title{Run the GPU graph clustering and write it to the obs table}
 \usage{
-.find_clusters_gpu(object, cluster_algorithm, res, name, modality, seed, ...)
+.find_clusters_gpu(
+  object,
+  cluster_algorithm,
+  res,
+  name,
+  modality,
+  seed,
+  .verbose,
+  ...
+)
 }
 \arguments{
 \item{object}{\code{SingleCells} or \code{SingleCellsSubset} class.}
@@ -13,11 +22,13 @@
 
 \item{res}{Numeric. The modularity resolution parameter.}
 
-\item{name}{String. The name of the obs column.}
+\item{name}{Optional string. The name of the obs column.}
 
-\item{modality}{String. One of \code{c("rna", "adt", "wnn")}.}
+\item{modality}{String. One of \code{c("rna", "adt", "atac", "wnn")}.}
 
 \item{seed}{Integer. For reproducibility.}
+
+\item{.verbose}{Boolean or integer. Controls verbosity.}
 
 \item{...}{Passed to \code{\link[=leiden_clustering_gpu]{leiden_clustering_gpu()}}.}
 }

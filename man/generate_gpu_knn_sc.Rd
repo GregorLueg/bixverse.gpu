@@ -9,7 +9,7 @@ generate_gpu_knn_sc(
   embd_to_use = "pca",
   cells_to_use = NULL,
   no_embd_to_use = NULL,
-  modality = c("rna", "adt"),
+  modality = c("rna", "adt", "atac"),
   knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
   nn_params = params_nn_gpu(),
   k = 15L,
@@ -33,8 +33,9 @@ all cells in the object will be used.}
 \item{no_embd_to_use}{Optional integer. Number of embedding dimensions to
 use. If \code{NULL} all will be used.}
 
-\item{modality}{String. One of \code{c("rna", "adt")}. You can only use \code{"adt"}
-on \code{SingleCellsMultiModal} class.}
+\item{modality}{String. One of \code{c("rna", "adt", "atac")}. \code{"adt"} needs a
+\code{SingleCellsMultiModal}, \code{"atac"} a \code{SingleCellsMultiModal} or a
+\code{SingleCellsAtac}.}
 
 \item{knn_method}{String. One of \code{c("nndescent", "cagra", "exhaustive", "ivf")}.}
 

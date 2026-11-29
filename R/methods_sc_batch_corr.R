@@ -15,8 +15,11 @@
 #' @param object `SingleCells` class.
 #' @param batch_column String. Column name in the object containing the batch
 #' labels.
-#' @param modality String. One of `c("rna", "adt")`. You can only use `"adt"`
-#' on `SingleCellsMultiModal` class.
+#' @param embd_to_use String. The embedding to correct, `"pca"` or any other
+#' cached embedding.
+#' @param modality String. One of `c("rna", "adt", "atac")`. `"adt"` needs a
+#' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
+#' `SingleCellsAtac`.
 #' @param harmony_params List. Output of [params_sc_harmony_v2_gpu()].
 #' @param seed Integer. For reproducibility.
 #' @param backend String. One of `c("wgpu", "mlx")`. `"mlx"` runs on
@@ -26,8 +29,9 @@
 #' `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` -> detailed
 #' verbosity.
 #'
-#' @return The object with a `"harmony_gpu"` embedding added. If no PCA
-#' embeddings are found, returns the object unchanged with a warning.
+#' @return The object with a `"harmony_gpu"` embedding added. If the
+#' embedding is not found or the batch column holds a single batch, returns
+#' the object unchanged with a warning.
 #'
 #' @export
 harmony_gpu_sc <- S7::new_generic(
@@ -36,7 +40,8 @@ harmony_gpu_sc <- S7::new_generic(
   fun = function(
     object,
     batch_column,
-    modality = c("rna", "adt"),
+    embd_to_use = "pca",
+    modality = c("rna", "adt", "atac"),
     harmony_params = params_sc_harmony_v2_gpu(),
     seed = 42L,
     backend = c("wgpu", "mlx"),
@@ -54,7 +59,8 @@ harmony_gpu_sc <- S7::new_generic(
 S7::method(harmony_gpu_sc, SingleCells) <- function(
   object,
   batch_column,
-  modality = c("rna", "adt"),
+  embd_to_use = "pca",
+  modality = c("rna", "adt", "atac"),
   harmony_params = params_sc_harmony_v2_gpu(),
   seed = 42L,
   backend = c("wgpu", "mlx"),
@@ -65,36 +71,35 @@ S7::method(harmony_gpu_sc, SingleCells) <- function(
 
   checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
   checkmate::qassert(batch_column, "S1")
+  checkmate::qassert(embd_to_use, "S1")
   assertScHarmonyV2GpuParams(harmony_params)
   checkmate::qassert(seed, "I1")
   checkmate::assertChoice(backend, c("wgpu", "mlx"))
   checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
 
-  if (modality != "rna" && !S7::S7_inherits(object, SingleCellsMultiModal)) {
-    stop(sprintf(
-      "modality = '%s' is only supported for SingleCellsMultiModal.",
-      modality
-    ))
-  }
+  modality <- bixverse:::.resolve_modality(object, modality)
 
-  # hard tier: the corrected embedding is written back onto the object
-  assert_sc_state(object, artefacts = "pca", modality = modality)
-
-  if (is.null(get_pca_factors(object, modality = modality))) {
-    warning("No PCA embeddings found in the object. Returning class as is")
+  pca_data <- bixverse:::.harmony_input(object, embd_to_use, modality)
+  if (is.null(pca_data)) {
     return(object)
-  } else {
-    pca_data <- get_pca_factors(object, modality = modality)
   }
 
-  batch_indices <- object[[batch_column]][[1]]
-  batch_factor <- factor(batch_indices)
-  batch_indices <- as.integer(batch_factor) - 1L
+  batch_indices <- bixverse:::.group_codes(
+    object[[batch_column]][[1]],
+    batch_column
+  )
+
+  if (length(unique(batch_indices)) < 2L) {
+    warning("The batch column only has one batch. Returning object as is.")
+    return(object)
+  }
 
   checkmate::assertTRUE(length(batch_indices) == nrow(pca_data))
 
   if (is.null(harmony_params$k)) {
-    harmony_params$k <- as.integer(min(round(nrow(pca_data) / 30), 100L))
+    harmony_params$k <- as.integer(
+      max(1L, min(round(nrow(pca_data) / 30), 100L))
+    )
     if (.verbose) {
       message(sprintf(
         " Auto-determined number of Harmony clusters: %d",
@@ -119,7 +124,7 @@ S7::method(harmony_gpu_sc, SingleCells) <- function(
     embd = harmony_embd,
     name = "harmony_gpu",
     modality = modality,
-    from = "pca"
+    from = embd_to_use
   )
 
   return(object)
@@ -319,7 +324,10 @@ S7::method(bbknn_gpu_sc, SingleCellsSubset) <- function(
     embd <- embd[, 1:to_take]
   }
 
-  batch_index <- as.integer(factor(object[[batch_column]][[1]])) - 1L
+  batch_index <- bixverse:::.group_codes(
+    object[[batch_column]][[1]],
+    batch_column
+  )
 
   # Rust errors on a single batch, the CPU method returns the object as is.
   # Catch it here so both paths behave the same.
@@ -563,7 +571,10 @@ S7::method(fast_mnn_gpu_sc, SingleCellsSubset) <- function(
     embd <- embd[, 1:to_take, drop = FALSE]
   }
 
-  batch_index <- as.integer(factor(object[[batch_column]][[1]])) - 1L
+  batch_index <- bixverse:::.group_codes(
+    object[[batch_column]][[1]],
+    batch_column
+  )
   checkmate::assertTRUE(length(batch_index) == nrow(embd))
 
   # Rust errors on a single batch; returning the object matches bbknn_gpu_sc()

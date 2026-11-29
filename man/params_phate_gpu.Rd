@@ -11,6 +11,7 @@ params_phate_gpu(
   graph_symmetry = c("additive", "multiplicative", "mnn", "none"),
   n_landmarks = 2048L,
   landmark_method = c("spectral", "random", "density"),
+  landmark_k_means = c("emeans", "lloyd"),
   n_svd = NULL,
   t_max = 100L,
   t_custom = NULL,
@@ -41,6 +42,9 @@ runs the full N x N operator, which gets painful fast. Defaults to \code{2048L}.
 \item{landmark_method}{String. How to select the landmarks. \code{"spectral"} runs
 its randomised SVD and k-means on the GPU (or on MLX with \code{backend = "mlx"}).
 One of \code{c("spectral", "random", "density")}. Defaults to \code{"spectral"}.}
+
+\item{landmark_k_means}{String. k-means used by the spectral landmark
+selection. Ignored by the other landmark methods. One of \code{c("emeans", "lloyd")}. Defaults to \code{"emeans"}.}
 
 \item{n_svd}{Integer or \code{NULL}. Singular vectors for spectral landmark
 selection. If \code{NULL}, defaults to \code{100} on the Rust side. Defaults to \code{NULL}.}
@@ -84,6 +88,8 @@ samples, runs the full N x N operator, which gets painful fast. Defaults to
 \item landmark_method - String. How to select the landmarks. \code{"spectral"}
 runs its randomised SVD and k-means on the GPU (or on MLX with \code{backend = "mlx"}). One of \code{c("spectral", "random", "density")}. Defaults to
 \code{"spectral"}.
+\item landmark_k_means - String. k-means used by the spectral landmark
+selection. Ignored by the other landmark methods. One of \code{c("emeans", "lloyd")}. Defaults to \code{"emeans"}.
 \item n_svd - Integer or \code{NULL}. Singular vectors for spectral landmark
 selection. If \code{NULL}, defaults to \code{100} on the Rust side. Defaults to
 \code{NULL}.

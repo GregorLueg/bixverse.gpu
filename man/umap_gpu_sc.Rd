@@ -10,7 +10,7 @@ umap_gpu_sc(
   embd_to_use = "pca",
   slot_name = "umap",
   no_embd_to_use = NULL,
-  modality = c("rna", "adt", "wnn"),
+  modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   k = 15L,
   min_dist = 0.5,
@@ -40,8 +40,9 @@ Defaults to \code{"umap"}.}
 use. If \code{NULL}, all will be used.}
 
 \item{modality}{String. On which modality to run UMAP. One of
-\code{c("rna", "adt", "wnn")}. The two latter options are only available on
-\code{SingleCellsMultiModal}.}
+\code{c("rna", "adt", "atac", "wnn")}. \code{"adt"} and \code{"wnn"} need a
+\code{SingleCellsMultiModal}, \code{"atac"} a \code{SingleCellsMultiModal} or a
+\code{SingleCellsAtac}.}
 
 \item{n_dim}{Integer. Number of UMAP dimensions. Defaults to \code{2L}.}
 
@@ -64,15 +65,15 @@ of \code{c("nndescent", "exhaustive", "ivf")}.}
 \item{seed}{Integer. For reproducibility.}
 
 \item{backend}{String. One of \code{c("wgpu", "mlx")}. \code{"mlx"} runs the kNN
-search and the \code{"adam_gpu"} optimiser on MLX, see \code{\link[=umap_gpu]{umap_gpu()}}. The CPU
-optimisers (\code{"adam_parallel"}, \code{"sgd"}, \code{"sgd_parallel"}, \code{"adam"}) stay on
-the CPU.}
+search and the \code{"adam_gpu"} optimiser on MLX, see \code{\link[=umap_gpu]{umap_gpu()}}.
+\code{"adam_v06_gpu"} stays on WGPU. The CPU optimisers (\code{"adam_parallel"},
+\code{"adam_v06"}, \code{"sgd"}, \code{"sgd_parallel"}, \code{"adam"}) stay on the CPU.}
 
 \item{.verbose}{Boolean or integer. Controls verbosity.}
 }
 \value{
 The object with a \code{"umap"} embedding added. If the requested
-embedding is missing, returns the object unchanged with a warning.
+embedding is missing, errors.
 }
 \description{
 GPU-accelerated counterpart to \code{\link[bixverse:umap_sc]{bixverse::umap_sc()}}. Pulls an embedding

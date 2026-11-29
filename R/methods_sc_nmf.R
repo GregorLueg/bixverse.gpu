@@ -127,6 +127,8 @@ S7::method(nmf_gpu_sc, SingleCells) <- function(
   backend = c("wgpu", "mlx"),
   .verbose = TRUE
 ) {
+  bixverse:::.check_rna_counts(object, "nmf_gpu_sc()", refuse = FALSE)
+
   backend <- match.arg(backend)
   # checks
   checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
@@ -306,6 +308,12 @@ S7::method(stabilised_nmf_gpu_sc, SingleCells) <- function(
   backend = c("wgpu", "mlx"),
   .verbose = TRUE
 ) {
+  bixverse:::.check_rna_counts(
+    object,
+    "stabilised_nmf_gpu_sc()",
+    refuse = FALSE
+  )
+
   backend <- match.arg(backend)
   # checks
   checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
@@ -511,6 +519,8 @@ S7::method(consensus_nmf_gpu_sc, SingleCells) <- function(
   backend = c("wgpu", "mlx"),
   .verbose = TRUE
 ) {
+  bixverse:::.check_rna_counts(object, "consensus_nmf_gpu_sc()", refuse = FALSE)
+
   backend <- match.arg(backend)
   # checks
   checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
@@ -729,6 +739,8 @@ S7::method(nmf_k_sweep_gpu_sc, SingleCells) <- function(
   backend = c("wgpu", "mlx"),
   .verbose = TRUE
 ) {
+  bixverse:::.check_rna_counts(object, "nmf_k_sweep_gpu_sc()", refuse = FALSE)
+
   backend <- match.arg(backend)
   # checks
   checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))

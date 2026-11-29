@@ -221,10 +221,23 @@ S7::method(generate_seacells_gpu_sc, SingleCellsSubset) <- function(
     )
   }
 
+  if (!is.null(cells_to_use) && !regenerate_knn) {
+    warning(paste(
+      "The cached kNN graph is ignored with `cells_to_use`; it is rebuilt on",
+      "the selected cells."
+    ))
+  }
+
   knn_data <- if (regenerate_knn) {
     NULL
   } else {
     bixverse::get_knn_obj(object)
+  }
+  if (!regenerate_knn && is.null(cells_to_use) && is.null(knn_data)) {
+    warning(paste(
+      "No cached kNN graph found, it is built from the embedding. Run",
+      "find_neighbours_gpu_sc() first or set `regenerate_knn = TRUE`."
+    ))
   }
 
   seacell_data <- rs_seacells_gpu(
@@ -245,6 +258,7 @@ S7::method(generate_seacells_gpu_sc, SingleCellsSubset) <- function(
   bixverse::MetaCells(
     meta_cell_data = seacell_data,
     var_data = var_data,
-    meta_cell_method = "seacell"
+    meta_cell_method = "seacell",
+    cells_to_keep = bixverse::get_cells_to_keep(object)
   )
 }
