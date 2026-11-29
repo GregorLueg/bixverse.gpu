@@ -8,9 +8,10 @@ find_clusters_gpu_sc(
   object,
   cluster_algorithm = c("leiden", "louvain"),
   res = 1,
-  name = "leiden_clustering",
-  modality = c("rna", "adt", "wnn"),
+  name = NULL,
+  modality = c("rna", "adt", "atac", "wnn"),
   seed = 42L,
+  .verbose = TRUE,
   ...
 )
 }
@@ -22,13 +23,17 @@ find_clusters_gpu_sc(
 \item{res}{Numeric. The modularity resolution parameter, see
 \code{\link[=leiden_clustering_gpu]{leiden_clustering_gpu()}}.}
 
-\item{name}{String. The name to add to the obs table.}
+\item{name}{Optional string. The name to add to the obs table. If \code{NULL},
+\code{"<cluster_algorithm>_clustering"}.}
 
 \item{modality}{String. Which modality's neighbour graph to use. One of
-\code{c("rna", "adt", "wnn")}. The two latter options are only available for
-multi-modal objects.}
+\code{c("rna", "adt", "atac", "wnn")}. \code{"adt"} and \code{"wnn"} need a
+\code{SingleCellsMultiModal}, \code{"atac"} a \code{SingleCellsMultiModal} or a
+\code{SingleCellsAtac}.}
 
 \item{seed}{Integer. For reproducibility.}
+
+\item{.verbose}{Boolean or integer. Controls verbosity.}
 
 \item{...}{Further parameters for \code{\link[=leiden_clustering_gpu]{leiden_clustering_gpu()}}: \code{n_iterations},
 \code{beta}, \code{min_gain}, \code{local_moving} and \code{node_order}.}

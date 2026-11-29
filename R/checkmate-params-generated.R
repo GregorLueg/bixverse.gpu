@@ -354,6 +354,7 @@ checkPhateGpuParams <- function(x) {
       "graph_symmetry",
       "n_landmarks",
       "landmark_method",
+      "landmark_k_means",
       "n_svd",
       "t_max",
       "t_custom",
@@ -392,6 +393,7 @@ checkPhateGpuParams <- function(x) {
     list(
       graph_symmetry = c("additive", "multiplicative", "mnn", "none"),
       landmark_method = c("spectral", "random", "density"),
+      landmark_k_means = c("emeans", "lloyd"),
       mds_method = c("sgd_dense", "classic")
     ),
     label = "GPU PHATE params"
@@ -762,7 +764,6 @@ checkScHarmonyV2GpuParams <- function(x) {
       "tau",
       "batch_proportion_cutoff",
       "use_dynamic_lambda",
-      "csr_cube_count",
       "k_means_algorithm",
       "e_means_epochs",
       "k_means_iter",
@@ -791,7 +792,6 @@ checkScHarmonyV2GpuParams <- function(x) {
       tau = "N1[0,)",
       batch_proportion_cutoff = "N1(0,)",
       use_dynamic_lambda = "B1",
-      csr_cube_count = "I1[1,)",
       e_means_epochs = c("N1(0,)", "0"),
       k_means_iter = "I1[1,)",
       k_means_init = c("S1", "0"),

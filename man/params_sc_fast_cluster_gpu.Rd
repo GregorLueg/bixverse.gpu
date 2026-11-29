@@ -32,9 +32,9 @@ params_sc_fast_cluster_gpu(
 defaults to \code{floor(4 * sqrt(n_cells))}. Defaults to \code{NULL}.}
 
 \item{k_means_algorithm}{String. The k-means algorithm. \code{"emeans"} (Bessa et
-al., 2026) runs mini-batch EMA updates and ignores \code{k_means_iter},
-\code{k_means_init} and \code{fixed}. \code{"lloyd"} is Lloyd's algorithm. One of
-\code{c("emeans", "lloyd")}. Defaults to \code{"emeans"}.}
+al., 2026) runs mini-batch EMA updates and ignores \code{k_means_iter} and
+\code{fixed}. \code{"lloyd"} is Lloyd's algorithm. Both seed through \code{k_means_init}.
+One of \code{c("emeans", "lloyd")}. Defaults to \code{"emeans"}.}
 
 \item{e_means_epochs}{Numeric or \code{NULL}. e-means only. Passes over the data.
 \code{NULL} takes the Rust default of 5. Defaults to \code{NULL}.}
@@ -108,9 +108,9 @@ A named list with the following elements:
 \item n_centroids - Integer or \code{NULL}. Number of k-means centroids. If
 \code{NULL}, defaults to \code{floor(4 * sqrt(n_cells))}. Defaults to \code{NULL}.
 \item k_means_algorithm - String. The k-means algorithm. \code{"emeans"} (Bessa
-et al., 2026) runs mini-batch EMA updates and ignores \code{k_means_iter},
-\code{k_means_init} and \code{fixed}. \code{"lloyd"} is Lloyd's algorithm. One of
-\code{c("emeans", "lloyd")}. Defaults to \code{"emeans"}.
+et al., 2026) runs mini-batch EMA updates and ignores \code{k_means_iter} and
+\code{fixed}. \code{"lloyd"} is Lloyd's algorithm. Both seed through \code{k_means_init}.
+One of \code{c("emeans", "lloyd")}. Defaults to \code{"emeans"}.
 \item e_means_epochs - Numeric or \code{NULL}. e-means only. Passes over the
 data. \code{NULL} takes the Rust default of 5. Defaults to \code{NULL}.
 \item k_means_iter - Integer. Maximum number of k-means iterations. Lloyd's

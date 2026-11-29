@@ -83,6 +83,8 @@ S7::method(scenic_grn_sc_gpu, SingleCells) <- function(
   random_seed = 42L,
   .verbose = TRUE
 ) {
+  bixverse:::.check_rna_counts(object, "scenic_grn_sc_gpu()", refuse = FALSE)
+
   # checks
   checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
   checkmate::qassert(tf_ids, "S+")
@@ -130,6 +132,11 @@ S7::method(scenic_grn_sc_gpu, SingleCells) <- function(
       .verbose = bixverse:::parse_verbosity(.verbose)
     )
   }
+  # unknown genes would be dropped by get_gene_indices() and shift the labels
+  genes_to_take <- bixverse:::.match_features(
+    genes_to_take,
+    get_gene_names(object)
+  )
 
   gene_indices <- get_gene_indices(
     object,
@@ -283,6 +290,10 @@ S7::method(scenic_grn_sc_gpu, MetaCells) <- function(
     )
   }
 
+  all_gene_names <- S7::prop(object, "var_table")$gene_id
+  # unknown genes would be dropped by get_gene_indices() and shift the labels
+  genes_to_take <- bixverse:::.match_features(genes_to_take, all_gene_names)
+
   gene_idx <- get_gene_indices(
     object,
     gene_ids = genes_to_take,
@@ -290,7 +301,6 @@ S7::method(scenic_grn_sc_gpu, MetaCells) <- function(
   )
 
   # resolve TFs
-  all_gene_names <- S7::prop(object, "var_table")$gene_id
   tf_found <- tf_ids[tf_ids %in% all_gene_names]
   n_dropped <- length(tf_ids) - length(tf_found)
   if (n_dropped > 0 && .verbose) {

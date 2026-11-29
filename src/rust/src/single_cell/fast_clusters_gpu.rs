@@ -5,8 +5,9 @@
 //! the top-m search of the cells against the centroids. The centroid graph and
 //! the community detection stay on the CPU inside `bixverse-rs`.
 //!
-//! There is no `km_type` argument here. Both GPU k-means are full-batch Lloyd's
-//! and have no mini-batch path.
+//! There is no `km_type` argument here: the GPU k-means is e-means or
+//! full-batch Lloyd's, picked through `k_means_algorithm`, with no mini-batch
+//! path.
 
 use crate::{parse_backend, Backend};
 use ann_search_rs::gpu::k_means_gpu::KMeansGpuParams;
@@ -100,7 +101,9 @@ fn rs_fast_cluster_gpu(
         Backend::Mlx => {
             let km = ann_search_rs::utils::k_means_utils::KMeansTrainingParams::new(
                 km.iters, km.init, None,
-            );
+            )
+            .with_balancing(km.balanced)
+            .with_algorithm(km.algorithm);
             fast_clusters(
                 embd.as_ref(),
                 &MlxKMeans::new(Some(km)),

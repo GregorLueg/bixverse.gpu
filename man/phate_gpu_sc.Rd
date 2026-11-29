@@ -10,7 +10,7 @@ phate_gpu_sc(
   embd_to_use = "pca",
   slot_name = "phate",
   no_embd_to_use = NULL,
-  modality = c("rna", "adt", "wnn"),
+  modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   k = 5L,
   knn_method = c("ivf", "exhaustive", "nndescent"),
@@ -37,8 +37,9 @@ Defaults to \code{"phate"}.}
 use. If \code{NULL}, all will be used.}
 
 \item{modality}{String. On which modality to run PHATE. One of
-\code{c("rna", "adt", "wnn")}. The two latter options are only available on
-\code{SingleCellsMultiModal}.}
+\code{c("rna", "adt", "atac", "wnn")}. \code{"adt"} and \code{"wnn"} need a
+\code{SingleCellsMultiModal}, \code{"atac"} a \code{SingleCellsMultiModal} or a
+\code{SingleCellsAtac}.}
 
 \item{n_dim}{Integer. Number of PHATE dimensions. Defaults to \code{2L}.}
 
@@ -63,7 +64,7 @@ search and the spectral landmark selection to MLX, see \code{\link[=phate_gpu]{p
 }
 \value{
 The object with a \code{"phate"} embedding added. If the requested
-embedding is missing, returns the object unchanged with a warning.
+embedding is missing, errors.
 }
 \description{
 GPU-accelerated counterpart to \code{\link[bixverse:phate_sc]{bixverse::phate_sc()}}. Runs \code{\link[=phate_gpu]{phate_gpu()}}

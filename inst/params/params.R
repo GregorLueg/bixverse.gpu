@@ -86,8 +86,8 @@ spec_kmeans_gpu <- param_spec(
       c("emeans", "lloyd"),
       doc = paste(
         "The k-means algorithm. `\"emeans\"` (Bessa et al., 2026) runs",
-        "mini-batch EMA updates and ignores `k_means_iter`, `k_means_init`",
-        "and `fixed`. `\"lloyd\"` is Lloyd's algorithm."
+        "mini-batch EMA updates and ignores `k_means_iter` and `fixed`.",
+        "`\"lloyd\"` is Lloyd's algorithm. Both seed through `k_means_init`."
       )
     ),
     e_means_epochs = p_dbl(
@@ -419,6 +419,14 @@ spec_phate_gpu <- param_spec(
         "and k-means on the GPU (or on MLX with `backend = \"mlx\"`)."
       )
     ),
+    landmark_k_means = p_choice(
+      "emeans",
+      c("emeans", "lloyd"),
+      doc = paste(
+        "k-means used by the spectral landmark selection. Ignored by the other",
+        "landmark methods."
+      )
+    ),
     n_svd = p_int(
       NULL,
       range = "[1,)",
@@ -574,22 +582,13 @@ spec_sc_harmony_v2_gpu <- param_spec(
         "instead of using the fixed `lambda` value."
       )
     ),
-    csr_cube_count = p_int(
-      256L,
-      range = "[1,)",
-      doc = paste(
-        "Number of parallel thread groups used when building the",
-        "level-CSR index on the GPU. Adjust for your hardware if",
-        "needed."
-      )
-    ),
     k_means_algorithm = p_choice(
       "emeans",
       c("emeans", "lloyd"),
       doc = paste(
         "The k-means algorithm. `\"emeans\"` (Bessa et al., 2026) runs",
-        "mini-batch EMA updates and ignores `k_means_iter`, `k_means_init`",
-        "and `fixed`. `\"lloyd\"` is Lloyd's algorithm."
+        "mini-batch EMA updates and ignores `k_means_iter` and `fixed`.",
+        "`\"lloyd\"` is Lloyd's algorithm. Both seed through `k_means_init`."
       )
     ),
     e_means_epochs = p_dbl(
@@ -615,8 +614,11 @@ spec_sc_harmony_v2_gpu <- param_spec(
       doc = "Initialisation strategy for k-means."
     ),
     fixed = p_lgl(
-      FALSE,
-      doc = "If `TRUE`, centroids are fixed after initialisation."
+      TRUE,
+      doc = paste(
+        "Shall the initial k-means run every iteration without checking",
+        "for convergence, as harmony2 does. Lloyd's only."
+      )
     ),
     quantise = p_lgl(
       FALSE,
@@ -700,8 +702,8 @@ spec_sc_fast_cluster_gpu <- param_spec(
       c("emeans", "lloyd"),
       doc = paste(
         "The k-means algorithm. `\"emeans\"` (Bessa et al., 2026) runs",
-        "mini-batch EMA updates and ignores `k_means_iter`, `k_means_init`",
-        "and `fixed`. `\"lloyd\"` is Lloyd's algorithm."
+        "mini-batch EMA updates and ignores `k_means_iter` and `fixed`.",
+        "`\"lloyd\"` is Lloyd's algorithm. Both seed through `k_means_init`."
       )
     ),
     e_means_epochs = p_dbl(

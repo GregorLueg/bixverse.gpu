@@ -6,9 +6,9 @@
 #' Default parameters for GPU k-means
 #'
 #' @param k_means_algorithm String. The k-means algorithm. `"emeans"` (Bessa et
-#' al., 2026) runs mini-batch EMA updates and ignores `k_means_iter`,
-#' `k_means_init` and `fixed`. `"lloyd"` is Lloyd's algorithm. One of
-#' `c("emeans", "lloyd")`. Defaults to `"emeans"`.
+#' al., 2026) runs mini-batch EMA updates and ignores `k_means_iter` and
+#' `fixed`. `"lloyd"` is Lloyd's algorithm. Both seed through `k_means_init`.
+#' One of `c("emeans", "lloyd")`. Defaults to `"emeans"`.
 #' @param e_means_epochs Numeric or `NULL`. e-means only. Passes over the data.
 #' `NULL` takes the Rust default of 5. Defaults to `NULL`.
 #' @param k_means_iter Integer. Number of k-means iterations. Lloyd's only.
@@ -27,9 +27,9 @@
 #' @returns A named list with the following elements:
 #' \itemize{
 #'  \item k_means_algorithm - String. The k-means algorithm. `"emeans"` (Bessa
-#'  et al., 2026) runs mini-batch EMA updates and ignores `k_means_iter`,
-#'  `k_means_init` and `fixed`. `"lloyd"` is Lloyd's algorithm. One of
-#'  `c("emeans", "lloyd")`. Defaults to `"emeans"`.
+#'  et al., 2026) runs mini-batch EMA updates and ignores `k_means_iter` and
+#'  `fixed`. `"lloyd"` is Lloyd's algorithm. Both seed through `k_means_init`.
+#'  One of `c("emeans", "lloyd")`. Defaults to `"emeans"`.
 #'  \item e_means_epochs - Numeric or `NULL`. e-means only. Passes over the
 #'  data. `NULL` takes the Rust default of 5. Defaults to `NULL`.
 #'  \item k_means_iter - Integer. Number of k-means iterations. Lloyd's only.
@@ -495,6 +495,9 @@ params_parametric_umap <- function(
 #' @param landmark_method String. How to select the landmarks. `"spectral"` runs
 #' its randomised SVD and k-means on the GPU (or on MLX with `backend = "mlx"`).
 #' One of `c("spectral", "random", "density")`. Defaults to `"spectral"`.
+#' @param landmark_k_means String. k-means used by the spectral landmark
+#' selection. Ignored by the other landmark methods. One of `c("emeans",
+#' "lloyd")`. Defaults to `"emeans"`.
 #' @param n_svd Integer or `NULL`. Singular vectors for spectral landmark
 #' selection. If `NULL`, defaults to `100` on the Rust side. Defaults to `NULL`.
 #' @param t_max Integer. Largest diffusion time the Von Neumann entropy knee
@@ -532,6 +535,9 @@ params_parametric_umap <- function(
 #'  runs its randomised SVD and k-means on the GPU (or on MLX with `backend =
 #'  "mlx"`). One of `c("spectral", "random", "density")`. Defaults to
 #'  `"spectral"`.
+#'  \item landmark_k_means - String. k-means used by the spectral landmark
+#'  selection. Ignored by the other landmark methods. One of `c("emeans",
+#'  "lloyd")`. Defaults to `"emeans"`.
 #'  \item n_svd - Integer or `NULL`. Singular vectors for spectral landmark
 #'  selection. If `NULL`, defaults to `100` on the Rust side. Defaults to
 #'  `NULL`.
@@ -561,6 +567,7 @@ params_phate_gpu <- function(
   graph_symmetry = c("additive", "multiplicative", "mnn", "none"),
   n_landmarks = 2048L,
   landmark_method = c("spectral", "random", "density"),
+  landmark_k_means = c("emeans", "lloyd"),
   n_svd = NULL,
   t_max = 100L,
   t_custom = NULL,
@@ -571,6 +578,7 @@ params_phate_gpu <- function(
 ) {
   graph_symmetry <- match.arg(graph_symmetry)
   landmark_method <- match.arg(landmark_method)
+  landmark_k_means <- match.arg(landmark_k_means)
   mds_method <- match.arg(mds_method)
 
   # Checks
@@ -583,6 +591,7 @@ params_phate_gpu <- function(
   )
   checkmate::qassert(n_landmarks, c("I1[1,)", "0"))
   checkmate::assertChoice(landmark_method, c("spectral", "random", "density"))
+  checkmate::assertChoice(landmark_k_means, c("emeans", "lloyd"))
   checkmate::qassert(n_svd, c("I1[1,)", "0"))
   checkmate::qassert(t_max, "I1[1,)")
   checkmate::qassert(t_custom, c("I1[1,)", "0"))
@@ -599,6 +608,7 @@ params_phate_gpu <- function(
     graph_symmetry = graph_symmetry,
     n_landmarks = n_landmarks,
     landmark_method = landmark_method,
+    landmark_k_means = landmark_k_means,
     n_svd = n_svd,
     t_max = t_max,
     t_custom = t_custom,
@@ -700,9 +710,9 @@ params_sc_bbknn_gpu <- function(
 #' @param n_centroids Integer or `NULL`. Number of k-means centroids. If `NULL`,
 #' defaults to `floor(4 * sqrt(n_cells))`. Defaults to `NULL`.
 #' @param k_means_algorithm String. The k-means algorithm. `"emeans"` (Bessa et
-#' al., 2026) runs mini-batch EMA updates and ignores `k_means_iter`,
-#' `k_means_init` and `fixed`. `"lloyd"` is Lloyd's algorithm. One of
-#' `c("emeans", "lloyd")`. Defaults to `"emeans"`.
+#' al., 2026) runs mini-batch EMA updates and ignores `k_means_iter` and
+#' `fixed`. `"lloyd"` is Lloyd's algorithm. Both seed through `k_means_init`.
+#' One of `c("emeans", "lloyd")`. Defaults to `"emeans"`.
 #' @param e_means_epochs Numeric or `NULL`. e-means only. Passes over the data.
 #' `NULL` takes the Rust default of 5. Defaults to `NULL`.
 #' @param k_means_iter Integer. Maximum number of k-means iterations. Lloyd's
@@ -757,9 +767,9 @@ params_sc_bbknn_gpu <- function(
 #'  \item n_centroids - Integer or `NULL`. Number of k-means centroids. If
 #'  `NULL`, defaults to `floor(4 * sqrt(n_cells))`. Defaults to `NULL`.
 #'  \item k_means_algorithm - String. The k-means algorithm. `"emeans"` (Bessa
-#'  et al., 2026) runs mini-batch EMA updates and ignores `k_means_iter`,
-#'  `k_means_init` and `fixed`. `"lloyd"` is Lloyd's algorithm. One of
-#'  `c("emeans", "lloyd")`. Defaults to `"emeans"`.
+#'  et al., 2026) runs mini-batch EMA updates and ignores `k_means_iter` and
+#'  `fixed`. `"lloyd"` is Lloyd's algorithm. Both seed through `k_means_init`.
+#'  One of `c("emeans", "lloyd")`. Defaults to `"emeans"`.
 #'  \item e_means_epochs - Numeric or `NULL`. e-means only. Passes over the
 #'  data. `NULL` takes the Rust default of 5. Defaults to `NULL`.
 #'  \item k_means_iter - Integer. Maximum number of k-means iterations. Lloyd's
@@ -1002,21 +1012,18 @@ params_sc_fastmnn_gpu <- function(
 #' proportions during ridge regression. Defaults to `1e-05`.
 #' @param use_dynamic_lambda Boolean. If `TRUE`, lambda is estimated dynamically
 #' per cluster instead of using the fixed `lambda` value. Defaults to `TRUE`.
-#' @param csr_cube_count Integer. Number of parallel thread groups used when
-#' building the level-CSR index on the GPU. Adjust for your hardware if needed.
-#' Defaults to `256L`.
 #' @param k_means_algorithm String. The k-means algorithm. `"emeans"` (Bessa et
-#' al., 2026) runs mini-batch EMA updates and ignores `k_means_iter`,
-#' `k_means_init` and `fixed`. `"lloyd"` is Lloyd's algorithm. One of
-#' `c("emeans", "lloyd")`. Defaults to `"emeans"`.
+#' al., 2026) runs mini-batch EMA updates and ignores `k_means_iter` and
+#' `fixed`. `"lloyd"` is Lloyd's algorithm. Both seed through `k_means_init`.
+#' One of `c("emeans", "lloyd")`. Defaults to `"emeans"`.
 #' @param e_means_epochs Numeric or `NULL`. e-means only. Passes over the data.
 #' `NULL` takes the Rust default of 5. Defaults to `NULL`.
 #' @param k_means_iter Integer. Maximum number of k-means iterations for the
 #' initial centroid computation. Lloyd's only. Defaults to `10L`.
 #' @param k_means_init String or `NULL`. Initialisation strategy for k-means.
 #' Defaults to `NULL`.
-#' @param fixed Boolean. If `TRUE`, centroids are fixed after initialisation.
-#' Defaults to `FALSE`.
+#' @param fixed Boolean. Shall the initial k-means run every iteration without
+#' checking for convergence, as harmony2 does. Lloyd's only. Defaults to `TRUE`.
 #' @param quantise Boolean. If `TRUE`, quantises intermediate values to f16
 #' during k-means. Defaults to `FALSE`.
 #'
@@ -1054,21 +1061,19 @@ params_sc_fastmnn_gpu <- function(
 #'  \item use_dynamic_lambda - Boolean. If `TRUE`, lambda is estimated
 #'  dynamically per cluster instead of using the fixed `lambda` value. Defaults
 #'  to `TRUE`.
-#'  \item csr_cube_count - Integer. Number of parallel thread groups used when
-#'  building the level-CSR index on the GPU. Adjust for your hardware if needed.
-#'  Defaults to `256L`.
 #'  \item k_means_algorithm - String. The k-means algorithm. `"emeans"` (Bessa
-#'  et al., 2026) runs mini-batch EMA updates and ignores `k_means_iter`,
-#'  `k_means_init` and `fixed`. `"lloyd"` is Lloyd's algorithm. One of
-#'  `c("emeans", "lloyd")`. Defaults to `"emeans"`.
+#'  et al., 2026) runs mini-batch EMA updates and ignores `k_means_iter` and
+#'  `fixed`. `"lloyd"` is Lloyd's algorithm. Both seed through `k_means_init`.
+#'  One of `c("emeans", "lloyd")`. Defaults to `"emeans"`.
 #'  \item e_means_epochs - Numeric or `NULL`. e-means only. Passes over the
 #'  data. `NULL` takes the Rust default of 5. Defaults to `NULL`.
 #'  \item k_means_iter - Integer. Maximum number of k-means iterations for the
 #'  initial centroid computation. Lloyd's only. Defaults to `10L`.
 #'  \item k_means_init - String or `NULL`. Initialisation strategy for k-means.
 #'  Defaults to `NULL`.
-#'  \item fixed - Boolean. If `TRUE`, centroids are fixed after initialisation.
-#'  Defaults to `FALSE`.
+#'  \item fixed - Boolean. Shall the initial k-means run every iteration without
+#'  checking for convergence, as harmony2 does. Lloyd's only. Defaults to
+#'  `TRUE`.
 #'  \item quantise - Boolean. If `TRUE`, quantises intermediate values to f16
 #'  during k-means. Defaults to `FALSE`.
 #' }
@@ -1088,12 +1093,11 @@ params_sc_harmony_v2_gpu <- function(
   tau = 0.0,
   batch_proportion_cutoff = 1e-05,
   use_dynamic_lambda = TRUE,
-  csr_cube_count = 256L,
   k_means_algorithm = c("emeans", "lloyd"),
   e_means_epochs = NULL,
   k_means_iter = 10L,
   k_means_init = NULL,
-  fixed = FALSE,
+  fixed = TRUE,
   quantise = FALSE
 ) {
   k_means_algorithm <- match.arg(k_means_algorithm)
@@ -1112,7 +1116,6 @@ params_sc_harmony_v2_gpu <- function(
   checkmate::qassert(tau, "N1[0,)")
   checkmate::qassert(batch_proportion_cutoff, "N1(0,)")
   checkmate::qassert(use_dynamic_lambda, "B1")
-  checkmate::qassert(csr_cube_count, "I1[1,)")
   checkmate::assertChoice(k_means_algorithm, c("emeans", "lloyd"))
   checkmate::qassert(e_means_epochs, c("N1(0,)", "0"))
   checkmate::qassert(k_means_iter, "I1[1,)")
@@ -1135,7 +1138,6 @@ params_sc_harmony_v2_gpu <- function(
     tau = tau,
     batch_proportion_cutoff = batch_proportion_cutoff,
     use_dynamic_lambda = use_dynamic_lambda,
-    csr_cube_count = csr_cube_count,
     k_means_algorithm = k_means_algorithm,
     e_means_epochs = e_means_epochs,
     k_means_iter = k_means_iter,
