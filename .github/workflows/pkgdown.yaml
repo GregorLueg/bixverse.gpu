@@ -14,9 +14,9 @@ permissions:
 
 jobs:
   pkgdown:
-    uses: GregorLueg/personal-actions/.github/workflows/r-pkgdown.yml@v1
+    uses: bixverse/actions/.github/workflows/r-pkgdown.yml@v1
     with:
       rust: true
       gpu: true
-      extra-repositories: https://gregorlueg.r-universe.dev
+      extra-repositories: https://bixverse.r-universe.dev
     secrets: inherit
