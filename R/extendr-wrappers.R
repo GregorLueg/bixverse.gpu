@@ -61,7 +61,7 @@ rs_mlx_available <- function() .Call(wrap__rs_mlx_available)
 #' @param embd Numeric matrix of embeddings, cells x features.
 #' @param k Integer. Number of neighbours to return, self excluded.
 #' @param knn_method String. One of
-#' `c("nndescent", "cagra", "exhaustive", "ivf")`.
+#' `c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")`.
 #' @param nn_params A named list with the parameters, see
 #' [bixverse.gpu::params_nn_gpu()]
 #' @param seed Integer. Random seed for reproducibility.
@@ -264,7 +264,7 @@ rs_cov_gpu <- function(x, backend = "wgpu", verbose) .Call(wrap__rs_cov_gpu, x, 
 #' for the UMAP generation.
 #' @param seed Integer. Seed for reproducibility.
 #' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-#' the `"adam_gpu"` optimiser on MLX (Apple Silicon, needs a build with the MLX
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
 #' backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 #' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 #' for detailed verbosity.
@@ -293,7 +293,7 @@ rs_umap_gpu <- function(embd, n_dim, min_dist, spread, k, umap_params, seed, bac
 #' for the UMAP generation.
 #' @param seed Integer. Seed for reproducibility.
 #' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-#' the `"adam_gpu"` optimiser on MLX (Apple Silicon, needs a build with the MLX
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
 #' backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 #' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 #' for detailed verbosity.
@@ -302,6 +302,65 @@ rs_umap_gpu <- function(embd, n_dim, min_dist, spread, k, umap_params, seed, bac
 #'
 #' @export
 rs_umap_from_knn_gpu <- function(embd, knn_data, n_dim, min_dist, spread, k, umap_params, seed, backend = "wgpu", verbose) .Call(wrap__rs_umap_from_knn_gpu, embd, knn_data, n_dim, min_dist, spread, k, umap_params, seed, backend, verbose)
+
+#' densMAP implementation
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' This is the wrapper function into the Rust interface for GPU-accelerated
+#' densMAP: UMAP plus a density-preserving term over the last epochs. GPU
+#' acceleration applies to the kNN search and the optimisation.
+#'
+#' @param embd Numerical matrix. The data to use to generate the embeddings.
+#' Should be of dimensions samples x features.
+#' @param n_dim Integer. Number of densMAP dimensions to return.
+#' @param min_dist Numeric. Minimum distance to use.
+#' @param spread Numeric. Spread parameter to use.
+#' @param k Integer. Number of nearest neighbours to consider
+#' @param densmap_params Named list. List that contains all of the key parameters
+#' for the UMAP generation, plus `lambda`, `frac` and `var_shift`, see
+#' [manifoldsR::params_densmap()].
+#' @param seed Integer. Seed for reproducibility.
+#' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+#' backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+#' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+#' for detailed verbosity.
+#'
+#' @return The densMAP embeddings.
+#'
+#' @export
+rs_densmap_gpu <- function(embd, n_dim, min_dist, spread, k, densmap_params, seed, backend = "wgpu", verbose) .Call(wrap__rs_densmap_gpu, embd, n_dim, min_dist, spread, k, densmap_params, seed, backend, verbose)
+
+#' densMAP implementation from a pre-computed kNN graph
+#'
+#' @description
+#' `r lifecycle::badge("experimental")`
+#' This is the wrapper function into the Rust interface for densMAP and takes a
+#' pre-computed kNN graph, skipping the graph build. GPU acceleration applies
+#' to the optimisation.
+#'
+#' @param embd Numerical matrix. The data to use to generate the embeddings.
+#' Should be of dimensions samples x features.
+#' @param knn_data `NearestNeighbours` class from R.
+#' @param n_dim Integer. Number of densMAP dimensions to return.
+#' @param min_dist Numeric. Minimum distance to use.
+#' @param spread Numeric. Spread parameter to use.
+#' @param k Integer. Number of nearest neighbours to consider
+#' @param densmap_params Named list. List that contains all of the key parameters
+#' for the UMAP generation, plus `lambda`, `frac` and `var_shift`, see
+#' [manifoldsR::params_densmap()].
+#' @param seed Integer. Seed for reproducibility.
+#' @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+#' the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+#' backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+#' @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+#' for detailed verbosity.
+#'
+#' @return The densMAP embeddings.
+#'
+#' @export
+rs_densmap_from_knn_gpu <- function(embd, knn_data, n_dim, min_dist, spread, k, densmap_params, seed, backend = "wgpu", verbose) .Call(wrap__rs_densmap_from_knn_gpu, embd, knn_data, n_dim, min_dist, spread, k, densmap_params, seed, backend, verbose)
 
 #' tSNE implementation
 #'
@@ -875,8 +934,8 @@ rs_scenic_grn_streaming_gpu <- function(f_path_genes, cell_indices, gene_indices
 #' pre-filtered for the genes / cells to include. Indices are 0-indexed.
 #' GBM is not supported on GPU; use the CPU version.
 #'
-#' @param sparse_data Named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol`, `format`.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param tf_indices Integer vector. 0-indexed positions of TF predictors.
 #' @param scenic_params Named list. See [bixverse::params_scenic()].
 #' @param wave_byte_budget Double. VRAM ceiling for per-wave histogram +
@@ -989,8 +1048,8 @@ rs_sc_bonsai_gpu <- function(f_path_gene, f_path_cell, cell_indices, gene_indice
 #' over the metacells' aggregated raw counts, the tree search and the layout
 #' on the CPU. Every metacell is a leaf.
 #'
-#' @param sparse_data List. The raw metacell counts, see
-#' `bixverse::mc_counts_to_list()` with `assay = "raw"`.
+#' @param sparse_data List. The meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param gene_indices Integer. The candidate genes. (0-indexed!)
 #' @param bonsai_params List. Parameter list, see
 #' `bixverse::params_sc_bonsai()`.

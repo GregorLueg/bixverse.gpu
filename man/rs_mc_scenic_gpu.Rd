@@ -14,8 +14,8 @@ rs_mc_scenic_gpu(
 )
 }
 \arguments{
-\item{sparse_data}{Named list with \code{data}, \code{indptr}, \code{indices}, \code{nrow},
-\code{ncol}, \code{format}.}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[bixverse:mc_counts_to_list]{bixverse::mc_counts_to_list()}}.}
 
 \item{tf_indices}{Integer vector. 0-indexed positions of TF predictors.}
 

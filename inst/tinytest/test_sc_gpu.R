@@ -454,7 +454,7 @@ expect_true(
 
 ### nndescent ------------------------------------------------------------------
 
-for (method in c("nndescent", "cagra")) {
+for (method in c("nndescent", "cagra", "pipnn")) {
   knn_cagra <- generate_gpu_knn_sc(
     object = sc_obj_plain,
     embd_to_use = "pca",
@@ -967,6 +967,79 @@ expect_true(
   current = "phate_cached" %in% get_available_embeddings(sc_obj_plain),
   info = "phate_gpu_sc - custom slot name honoured"
 )
+
+## subsets and meta cells ------------------------------------------------------
+
+sc_subset <- SingleCellsSubset(
+  sc_object = sc_obj_med,
+  grouping_column = "cell_grp",
+  group = "cell_type_1"
+)
+mc_obj <- generate_seacells_gpu_sc(
+  sc_obj_plain,
+  seacell_params = params_sc_seacells(n_sea_cells = 60L, min_iter = 5L),
+  .verbose = FALSE
+)
+
+for (obj_name in c("subset", "meta cells")) {
+  obj <- if (obj_name == "subset") sc_subset else mc_obj
+  obj <- find_hvg_sc(obj, hvg_no = hvg_to_keep, .verbose = FALSE)
+  obj <- calculate_pca_sc(obj, no_pcs = 10L, .verbose = FALSE)
+  n_obs <- nrow(get_embedding(obj, "pca"))
+
+  obj <- find_neighbours_gpu_sc(
+    obj,
+    k = 10L,
+    knn_method = "exhaustive",
+    .verbose = FALSE
+  )
+  expect_equal(
+    current = dim(get_knn_mat(obj)),
+    target = c(n_obs, 10L),
+    info = sprintf("find_neighbours_gpu_sc on %s", obj_name)
+  )
+
+  obj <- find_clusters_gpu_sc(obj, name = "gpu_clusters", .verbose = FALSE)
+  expect_equal(
+    current = length(unlist(obj[["gpu_clusters"]])),
+    target = n_obs,
+    info = sprintf("find_clusters_gpu_sc on %s", obj_name)
+  )
+
+  obj <- umap_gpu_sc(obj, k = 10L, .verbose = FALSE)
+  obj <- densmap_gpu_sc(obj, k = 10L, .verbose = FALSE)
+  obj <- tsne_gpu_sc(
+    obj,
+    perplexity = 5,
+    knn_method = "exhaustive",
+    .verbose = FALSE
+  )
+  obj <- phate_gpu_sc(
+    obj,
+    k = 2L,
+    knn_method = "exhaustive",
+    phate_params = params_phate_gpu(n_landmarks = NULL),
+    .verbose = FALSE
+  )
+  for (embd_name in c("umap", "densmap", "tsne", "phate")) {
+    embd <- get_embedding(obj, embd_name)
+    expect_true(
+      current = identical(dim(embd), c(n_obs, 2L)) &&
+        all(is.finite(embd)) &&
+        identical(rownames(embd), rownames(get_embedding(obj, "pca"))),
+      info = sprintf("%s on %s", embd_name, obj_name)
+    )
+  }
+
+  if (obj_name == "subset") {
+    obj <- harmony_gpu_sc(obj, batch_column = "batch_index", .verbose = FALSE)
+    expect_equal(
+      current = dim(get_embedding(obj, "harmony_gpu")),
+      target = c(n_obs, 10L),
+      info = "harmony_gpu_sc on subset"
+    )
+  }
+}
 
 # clean up ---------------------------------------------------------------------
 

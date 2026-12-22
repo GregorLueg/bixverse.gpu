@@ -30,12 +30,12 @@ Suggests:
     quarto,
     tinytest
 Imports: 
-    bixverse (>= 0.10.0),
+    bixverse (>= 0.11.0),
     checkmate,
     data.table,
     lifecycle,
     magrittr,
-    manifoldsR (>= 0.7.0),
+    manifoldsR (>= 0.8.0),
     purrr,
     qs2,
     rextendr,

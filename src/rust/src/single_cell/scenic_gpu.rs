@@ -1,9 +1,11 @@
 use crate::ensure_gpu;
+use crate::single_cell::sc_utils::mc_counts_from_r_list;
 use bixverse_r::gpu::sc_gpu::scenic_gpu::{
-    run_scenic_grn_gpu, run_scenic_grn_in_memory_gpu, run_scenic_grn_streaming_gpu, ScenicGpuParams,
+    run_scenic_grn_gpu, run_scenic_grn_streaming_gpu, ScenicGpuParams,
 };
 use bixverse_r::prelude::*;
 use bixverse_r::single_cell::sc_analysis::scenic::ScenicParams;
+use bixverse_r::single_cell::sc_data::store::in_memory::InMemoryCounts;
 use cubecl::wgpu::WgpuDevice;
 use extendr_api::*;
 
@@ -28,32 +30,6 @@ extendr_module! {
 fn create_gpu_scenic_params(wave_byte_budget: f64) -> ScenicGpuParams {
     ScenicGpuParams {
         wave_byte_budget: wave_byte_budget as usize,
-    }
-}
-
-/// Cast the R-native `<f64, f64>` sparse layout into `<u32, f32>` as required
-/// by the GPU in-memory driver.
-pub(crate) fn cast_sparse_u32_f32(
-    sparse_mat: CompressedSparseData2<f64, f64>,
-) -> CompressedSparseData2<u32, f32> {
-    let data_cast: Vec<u32> = sparse_mat.data.iter().map(|&x| x as u32).collect();
-    let data_2_cast = sparse_mat.data_2.map(|x| x.r_float_convert());
-
-    match sparse_mat.cs_type {
-        CompressedSparseFormat::Csc => CompressedSparseData2::new_csc(
-            &data_cast,
-            &sparse_mat.indices,
-            &sparse_mat.indptr,
-            data_2_cast.as_deref(),
-            sparse_mat.shape,
-        ),
-        CompressedSparseFormat::Csr => CompressedSparseData2::new_csr(
-            &data_cast,
-            &sparse_mat.indices,
-            &sparse_mat.indptr,
-            data_2_cast.as_deref(),
-            sparse_mat.shape,
-        ),
     }
 }
 
@@ -212,8 +188,8 @@ fn rs_scenic_grn_streaming_gpu(
 /// pre-filtered for the genes / cells to include. Indices are 0-indexed.
 /// GBM is not supported on GPU; use the CPU version.
 ///
-/// @param sparse_data Named list with `data`, `indptr`, `indices`, `nrow`,
-/// `ncol`, `format`.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param tf_indices Integer vector. 0-indexed positions of TF predictors.
 /// @param scenic_params Named list. See [bixverse::params_scenic()].
 /// @param wave_byte_budget Double. VRAM ceiling for per-wave histogram +
@@ -238,16 +214,21 @@ fn rs_mc_scenic_gpu(
     ensure_gpu()?;
 
     let tf_indices = tf_indices.r_int_convert();
-    let sparse: CompressedSparseData2<f64, f64> =
-        list_to_sparse_matrix(sparse_data, true).to_extendr()?;
-    let sparse = cast_sparse_u32_f32(sparse);
+    let sparse = mc_counts_from_r_list(sparse_data)?;
+    let counts = InMemoryCounts::from_sparse(&sparse, None)
+        .to_extendr()?
+        .with_minor_cache();
+    let cell_indices: Vec<usize> = (0..sparse.shape.0).collect();
+    let gene_indices: Vec<usize> = (0..sparse.shape.1).collect();
     let scenic_params = ScenicParams::from_r_list(scenic_params)?;
     let gpu_params = create_gpu_scenic_params(wave_byte_budget);
 
     let device: WgpuDevice = Default::default();
 
-    let grn_matrix = run_scenic_grn_in_memory_gpu::<u32>(
-        &sparse,
+    let grn_matrix = run_scenic_grn_gpu(
+        &counts.genes(),
+        &cell_indices,
+        &gene_indices,
         &tf_indices,
         &scenic_params,
         &gpu_params,

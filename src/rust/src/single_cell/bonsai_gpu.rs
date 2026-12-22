@@ -7,11 +7,12 @@
 //! the one `bixverse::new_bonsai_tree()` builds its class from.
 
 use crate::ensure_plane_ops;
-use crate::single_cell::scenic_gpu::cast_sparse_u32_f32;
-use bixverse_r::gpu::sc_gpu::sanity_bonsai_gpu::{sanity_bonsai_mc_gpu, sanity_bonsai_sc_gpu};
+use crate::single_cell::sc_utils::mc_counts_from_r_list;
+use bixverse_r::gpu::sc_gpu::sanity_bonsai_gpu::sanity_bonsai_sc_gpu;
 use bixverse_r::prelude::*;
 use bixverse_r::sc_r_wrappers::bonsai_sc_to_r_list;
 use bixverse_r::single_cell::sc_analysis::bonsai::BonsaiScParams;
+use bixverse_r::single_cell::sc_data::store::in_memory::InMemoryCounts;
 use cubecl::wgpu::WgpuDevice;
 use extendr_api::*;
 
@@ -107,8 +108,8 @@ fn rs_sc_bonsai_gpu(
 /// over the metacells' aggregated raw counts, the tree search and the layout
 /// on the CPU. Every metacell is a leaf.
 ///
-/// @param sparse_data List. The raw metacell counts, see
-/// `bixverse::mc_counts_to_list()` with `assay = "raw"`.
+/// @param sparse_data List. The meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param gene_indices Integer. The candidate genes. (0-indexed!)
 /// @param bonsai_params List. Parameter list, see
 /// `bixverse::params_sc_bonsai()`.
@@ -135,14 +136,18 @@ fn rs_mc_bonsai_gpu(
     let verbosity = parse_verbosity_level(verbose);
     let gene_indices = gene_indices.r_int_convert();
     let params = BonsaiScParams::from_r_list(bonsai_params)?;
-    let sparse: CompressedSparseData2<f64, f64> =
-        list_to_sparse_matrix(sparse_data, false).to_extendr()?;
-    let counts = cast_sparse_u32_f32(sparse);
+    let sparse = mc_counts_from_r_list(sparse_data)?;
+    let counts = InMemoryCounts::from_sparse(&sparse, None)
+        .to_extendr()?
+        .with_minor_cache();
+    let cell_indices: Vec<usize> = (0..sparse.shape.0).collect();
 
     let device: WgpuDevice = Default::default();
 
-    let res = sanity_bonsai_mc_gpu(
-        &counts,
+    let res = sanity_bonsai_sc_gpu(
+        &counts.genes(),
+        &counts.cells(),
+        &cell_indices,
         &gene_indices,
         &params,
         device.clone().into(),

@@ -15,7 +15,7 @@ umap_gpu_sc(
   k = 15L,
   min_dist = 0.5,
   spread = 1,
-  knn_method = c("nndescent", "exhaustive", "ivf"),
+  knn_method = c("nndescent", "exhaustive", "ivf", "pipnn"),
   nn_params = params_nn_gpu(),
   umap_params = params_umap_gpu(),
   seed = 42L,
@@ -24,7 +24,8 @@ umap_gpu_sc(
 )
 }
 \arguments{
-\item{object}{\code{SingleCells} (or \code{SingleCellsMultiModal}) class.}
+\item{object}{\code{SingleCells} (or \code{SingleCellsMultiModal}),
+\code{SingleCellsSubset} or \code{MetaCells} class.}
 
 \item{use_knn}{Boolean. Use the kNN graph found in the object. Defaults to
 \code{TRUE}. Only reused if the modality lines up; otherwise a fresh GPU kNN is
@@ -55,7 +56,7 @@ to \code{0.5}.}
 \code{1.0}.}
 
 \item{knn_method}{String. GPU (approximate) nearest neighbour method. One
-of \code{c("nndescent", "exhaustive", "ivf")}.}
+of \code{c("nndescent", "exhaustive", "ivf", "pipnn")}.}
 
 \item{nn_params}{Named list. GPU kNN parameters, see \code{\link[=params_nn_gpu]{params_nn_gpu()}}.}
 
@@ -65,9 +66,8 @@ of \code{c("nndescent", "exhaustive", "ivf")}.}
 \item{seed}{Integer. For reproducibility.}
 
 \item{backend}{String. One of \code{c("wgpu", "mlx")}. \code{"mlx"} runs the kNN
-search and the \code{"adam_gpu"} optimiser on MLX, see \code{\link[=umap_gpu]{umap_gpu()}}.
-\code{"adam_v06_gpu"} stays on WGPU. The CPU optimisers (\code{"adam_parallel"},
-\code{"adam_v06"}, \code{"sgd"}, \code{"sgd_parallel"}, \code{"adam"}) stay on the CPU.}
+search and the \verb{_gpu} optimisers on MLX, see \code{\link[=umap_gpu]{umap_gpu()}}. The CPU
+optimisers stay on the CPU.}
 
 \item{.verbose}{Boolean or integer. Controls verbosity.}
 }

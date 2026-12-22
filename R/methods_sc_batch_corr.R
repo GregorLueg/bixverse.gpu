@@ -12,7 +12,7 @@
 #' the result as a `"harmony_gpu"` embedding in the object. Only a single
 #' batch covariate is supported on the GPU path.
 #'
-#' @param object `SingleCells` class.
+#' @param object `SingleCells` or `SingleCellsSubset` class.
 #' @param batch_column String. Column name in the object containing the batch
 #' labels.
 #' @param embd_to_use String. The embedding to correct, `"pca"` or any other
@@ -53,10 +53,8 @@ harmony_gpu_sc <- S7::new_generic(
   }
 )
 
-#' @method harmony_gpu_sc SingleCells
-#'
-#' @export
-S7::method(harmony_gpu_sc, SingleCells) <- function(
+#' @method harmony_gpu_sc ScOrScSubset
+S7::method(harmony_gpu_sc, bixverse:::ScOrScSubset) <- function(
   object,
   batch_column,
   embd_to_use = "pca",
@@ -69,7 +67,6 @@ S7::method(harmony_gpu_sc, SingleCells) <- function(
   modality <- match.arg(modality)
   backend <- match.arg(backend)
 
-  checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
   checkmate::qassert(batch_column, "S1")
   checkmate::qassert(embd_to_use, "S1")
   assertScHarmonyV2GpuParams(harmony_params)

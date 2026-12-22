@@ -205,6 +205,7 @@ checkNnGpuParams <- function(x) {
       "n_tree",
       "delta",
       "rho",
+      "pipnn_r",
       "beam_width",
       "max_beam_iters",
       "n_entry_points"
@@ -224,6 +225,7 @@ checkNnGpuParams <- function(x) {
       n_tree = c("I1", "0"),
       delta = "N1",
       rho = c("N1", "0"),
+      pipnn_r = c("I1[1,)", "0"),
       beam_width = c("I1", "0"),
       max_beam_iters = c("I1", "0"),
       n_entry_points = c("I1", "0")
@@ -446,6 +448,7 @@ checkScBbknnGpuParams <- function(x) {
       "delta",
       "rho",
       "refine_knn",
+      "pipnn_r",
       "beam_width",
       "max_beam_iters",
       "n_entry_points"
@@ -470,6 +473,7 @@ checkScBbknnGpuParams <- function(x) {
       delta = "N1",
       rho = c("N1", "0"),
       refine_knn = c("I1[0,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
       beam_width = c("I1[1,)", "0"),
       max_beam_iters = c("I1[1,)", "0"),
       n_entry_points = c("I1[1,)", "0")
@@ -484,7 +488,7 @@ checkScBbknnGpuParams <- function(x) {
   res <- apply_choice_rules(
     x,
     list(
-      knn_method = c("exhaustive", "ivf", "nndescent", "cagra"),
+      knn_method = c("exhaustive", "ivf", "nndescent", "cagra", "pipnn"),
       ann_dist = c("euclidean", "cosine")
     ),
     label = "GPU BBKNN params",
@@ -667,6 +671,7 @@ checkScFastmnnGpuParams <- function(x) {
       "delta",
       "rho",
       "refine_knn",
+      "pipnn_r",
       "beam_width",
       "max_beam_iters",
       "n_entry_points"
@@ -690,6 +695,7 @@ checkScFastmnnGpuParams <- function(x) {
       delta = "N1",
       rho = c("N1", "0"),
       refine_knn = c("I1[0,)", "0"),
+      pipnn_r = c("I1[1,)", "0"),
       beam_width = c("I1[1,)", "0"),
       max_beam_iters = c("I1[1,)", "0"),
       n_entry_points = c("I1[1,)", "0")
@@ -704,7 +710,7 @@ checkScFastmnnGpuParams <- function(x) {
   res <- apply_choice_rules(
     x,
     list(
-      knn_method = c("exhaustive", "ivf", "nndescent", "cagra"),
+      knn_method = c("exhaustive", "ivf", "nndescent", "cagra", "pipnn"),
       ann_dist = c("euclidean", "cosine")
     ),
     label = "GPU fastMNN params",
@@ -963,8 +969,11 @@ checkUmapGpuParams <- function(x) {
       optimiser = c(
         "adam_gpu",
         "adam_v06_gpu",
+        "ibumap_gpu",
         "adam_parallel",
         "adam_v06",
+        "ibumap",
+        "ibumap_moments",
         "sgd",
         "sgd_parallel",
         "adam"

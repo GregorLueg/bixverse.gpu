@@ -19,6 +19,7 @@
     "delta",
     "rho",
     "refine_knn",
+    "pipnn_r",
     "beam_width",
     "max_beam_iters",
     "n_entry_points"
@@ -31,12 +32,14 @@
     "search_budget",
     "delta",
     "diversify_prob",
-    "ef_budget",
+    "epsilon",
     "m",
     "ef_construction",
     "ef_search",
     "n_list",
-    "n_probe"
+    "n_probe",
+    "pipnn_r",
+    "pipnn_ef_search"
   )
 )
 
@@ -185,6 +188,7 @@ checkScrubletGpu <- function(x) {
     "delta" = "N1",
     "rho" = c("N1", "0"),
     "refine_knn" = c("I1[0,)", "0"),
+    "pipnn_r" = c("I1[1,)", "0"),
     "beam_width" = c("I1[1,)", "0"),
     "max_beam_iters" = c("I1[1,)", "0"),
     "n_entry_points" = c("I1[1,)", "0")
@@ -208,7 +212,7 @@ checkScrubletGpu <- function(x) {
 
   res <- checkmate::checkChoice(
     x[["knn_method"]],
-    c("exhaustive", "ivf", "nndescent", "cagra")
+    c("exhaustive", "ivf", "nndescent", "cagra", "pipnn")
   )
   if (!isTRUE(res)) {
     return(res)

@@ -4,21 +4,18 @@
 \alias{.mc_nmf_counts}
 \title{Pull the meta cell counts for an NMF run}
 \usage{
-.mc_nmf_counts(object, sel, use_second_layer)
+.mc_nmf_counts(object, sel)
 }
 \arguments{
 \item{object}{\code{MetaCells} class from \code{bixverse}.}
 
 \item{sel}{List. Output of \code{bixverse:::.resolve_mc_nmf_selection()}.}
-
-\item{use_second_layer}{Boolean. If \code{TRUE}, takes the normalised counts.}
 }
 \value{
-A named list with \code{data}, \code{indptr}, \code{indices}, \code{cs_type}, \code{nrow}
+A named list with \code{data}, \code{data_2}, \code{indptr}, \code{indices}, \code{cs_type}, \code{nrow}
 and \code{ncol}, ready for the Rust bindings.
 }
 \description{
-All four \code{MetaCells} methods slice the counts the same way, so the assay
-choice lives here rather than four times over.
+All four \code{MetaCells} methods slice the counts the same way.
 }
 \keyword{internal}

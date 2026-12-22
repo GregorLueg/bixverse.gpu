@@ -13,7 +13,7 @@ phate_gpu_sc(
   modality = c("rna", "adt", "atac", "wnn"),
   n_dim = 2L,
   k = 5L,
-  knn_method = c("ivf", "exhaustive", "nndescent"),
+  knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
   nn_params = params_nn_gpu(),
   phate_params = params_phate_gpu(),
   seed = 42L,
@@ -22,7 +22,8 @@ phate_gpu_sc(
 )
 }
 \arguments{
-\item{object}{\code{SingleCells} (or \code{SingleCellsMultiModal}) class.}
+\item{object}{\code{SingleCells} (or \code{SingleCellsMultiModal}),
+\code{SingleCellsSubset} or \code{MetaCells} class.}
 
 \item{use_knn}{Boolean. Defaults to \code{FALSE}. Set to \code{TRUE} to reuse the
 cached kNN; only sensible when the stored \code{k} is at least \code{6 * k + 5}.}
@@ -47,7 +48,7 @@ use. If \code{NULL}, all will be used.}
 bandwidth. Defaults to \code{5L}.}
 
 \item{knn_method}{String. GPU (approximate) nearest neighbour method. One
-of \code{c("ivf", "exhaustive", "nndescent")}. Defaults to \code{"ivf"}, as the
+of \code{c("ivf", "exhaustive", "nndescent", "pipnn")}. Defaults to \code{"ivf"}, as the
 \code{6 * k + 5} wide search is past the width where NN-descent keeps up.}
 
 \item{nn_params}{Named list. GPU kNN parameters, see \code{\link[=params_nn_gpu]{params_nn_gpu()}}.}

@@ -13,6 +13,7 @@ params_nn_gpu(
   n_tree = NULL,
   delta = 0.001,
   rho = NULL,
+  pipnn_r = NULL,
   beam_width = NULL,
   max_beam_iters = NULL,
   n_entry_points = NULL
@@ -44,17 +45,21 @@ for the descent. Defaults to \code{0.001}.}
 \item{rho}{Numeric or \code{NULL}. NNDescent and CAGRA GPU: Sample rate for the
 descent. Defaults to \code{NULL}.}
 
-\item{beam_width}{Integer or \code{NULL}. CAGRA GPU: Beam width for beam search.
-If not provided will be set to \code{max(c(k, node_degree_final, 16L)) * 2}.
+\item{pipnn_r}{Integer or \code{NULL}. PiPNN: Maximum out-degree of the graph,
+which is built on the CPU. If \code{NULL}, defaults to \code{32} on the Rust side.
+Defaults to \code{NULL}.}
+
+\item{beam_width}{Integer or \code{NULL}. CAGRA GPU and PiPNN: Beam width for beam
+search. Picked on the Rust side from \code{k} and the graph degree if \code{NULL}.
+Defaults to \code{NULL}.}
+
+\item{max_beam_iters}{Integer or \code{NULL}. CAGRA GPU and PiPNN: Maximum number
+of beam search iterations. If not provided, defaults to \code{3 * beam_width}.
 Ignored by UMAP, tSNE and PHATE. Defaults to \code{NULL}.}
 
-\item{max_beam_iters}{Integer or \code{NULL}. CAGRA GPU: Maximum number of beam
-search iterations. If not provided, defaults to \code{3 * beam_width}. Ignored by
-UMAP, tSNE and PHATE. Defaults to \code{NULL}.}
-
-\item{n_entry_points}{Integer or \code{NULL}. CAGRA GPU: Number of entry points
-for beam search. If not provided, defaults to \code{8L}. Ignored by UMAP, tSNE and
-PHATE. Defaults to \code{NULL}.}
+\item{n_entry_points}{Integer or \code{NULL}. CAGRA GPU and PiPNN: Number of entry
+points for beam search. If not provided, defaults to \code{8L}. Ignored by UMAP,
+tSNE and PHATE. Defaults to \code{NULL}.}
 }
 \value{
 A named list with the following elements:
@@ -77,15 +82,17 @@ seeding the descent. Automatically if \code{NULL}. Defaults to \code{NULL}.
 for the descent. Defaults to \code{0.001}.
 \item rho - Numeric or \code{NULL}. NNDescent and CAGRA GPU: Sample rate for the
 descent. Defaults to \code{NULL}.
-\item beam_width - Integer or \code{NULL}. CAGRA GPU: Beam width for beam search.
-If not provided will be set to \code{max(c(k, node_degree_final, 16L)) * 2}.
-Ignored by UMAP, tSNE and PHATE. Defaults to \code{NULL}.
-\item max_beam_iters - Integer or \code{NULL}. CAGRA GPU: Maximum number of beam
-search iterations. If not provided, defaults to \code{3 * beam_width}. Ignored by
+\item pipnn_r - Integer or \code{NULL}. PiPNN: Maximum out-degree of the graph,
+which is built on the CPU. If \code{NULL}, defaults to \code{32} on the Rust side.
+Defaults to \code{NULL}.
+\item beam_width - Integer or \code{NULL}. CAGRA GPU and PiPNN: Beam width for
+beam search. Picked on the Rust side from \code{k} and the graph degree if
+\code{NULL}. Defaults to \code{NULL}.
+\item max_beam_iters - Integer or \code{NULL}. CAGRA GPU and PiPNN: Maximum
+number of beam search iterations. If not provided, defaults to \code{3 * beam_width}. Ignored by UMAP, tSNE and PHATE. Defaults to \code{NULL}.
+\item n_entry_points - Integer or \code{NULL}. CAGRA GPU and PiPNN: Number of
+entry points for beam search. If not provided, defaults to \code{8L}. Ignored by
 UMAP, tSNE and PHATE. Defaults to \code{NULL}.
-\item n_entry_points - Integer or \code{NULL}. CAGRA GPU: Number of entry points
-for beam search. If not provided, defaults to \code{8L}. Ignored by UMAP, tSNE
-and PHATE. Defaults to \code{NULL}.
 }
 }
 \description{

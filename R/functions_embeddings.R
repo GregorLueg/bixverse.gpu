@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------------------
-# GPU-accelerated embeddings on plain matrices: UMAP, t-SNE, PHATE and
+# GPU-accelerated embeddings on plain matrices: UMAP, densMAP, t-SNE, PHATE and
 # parametric UMAP.
 # ------------------------------------------------------------------------------
 
@@ -40,7 +40,8 @@
     c(
       "ivf",
       "nndescent",
-      "exhaustive"
+      "exhaustive",
+      "pipnn"
     )
   )
   assertNnGpuParams(nn_params)
@@ -52,31 +53,7 @@
   final_params[["spread"]] <- spread
   final_params[["knn_method"]] <- knn_method
 
-  # determine n_epochs if not specified; SGD drops to 200 on large data like
-  # umap-learn, Adam always gets 500
-  if (is.null(final_params$n_epochs)) {
-    sgd <- final_params$optimiser %in% c("sgd", "sgd_parallel")
-    if (sgd && n > 10000L) {
-      if (.verbose) {
-        message(
-          "Using n_epochs = 200 (dataset >10k samples with an SGD optimiser)"
-        )
-      }
-      final_params$n_epochs <- 200L
-    } else {
-      if (.verbose) {
-        message(
-          "Using n_epochs = 500 (Adam optimiser or dataset <=10k samples)"
-        )
-      }
-      final_params$n_epochs <- 500L
-    }
-  } else {
-    if (.verbose) {
-      message(
-        "Using user defined n_epochs"
-      )
-    }
+  if (!is.null(final_params$n_epochs)) {
     final_params$n_epochs <- as.integer(final_params$n_epochs)
   }
 
@@ -111,17 +88,17 @@
 #' @param spread Numeric. Effective scale of embedded points. Determines the
 #' scale at which embedded points will be spread out. Defaults to `1.0`.
 #' @param knn_method Character. (Approximate) Nearest neighbour method to use.
-#' One of `"exhaustive"`, `"ivf"` or `"nndescent"`. These are
-#' GPU-accelerated methods.
+#' One of `"nndescent"`, `"exhaustive"`, `"ivf"` or `"pipnn"`. These are
+#' GPU-accelerated methods; `"pipnn"` builds its graph on the CPU and searches
+#' it on the GPU.
 #' @param nn_params Named list. Nearest neighbour search parameters, see
 #' [params_nn_gpu()].
 #' @param umap_params Named list. UMAP (GPU) algorithm parameters, see
 #' [params_umap_gpu()].
 #' @param seed Integer. Random seed for reproducibility. Defaults to `42L`.
 #' @param backend String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN
-#' search and the `"adam_gpu"` optimiser on MLX (Apple Silicon, needs a build
-#' with the MLX backend, see [mlx_available()]). `"adam_v06_gpu"` stays on
-#' WGPU, CPU optimisers stay on the CPU.
+#' search and the `_gpu` optimisers on MLX (Apple Silicon, needs a build with
+#' the MLX backend, see [mlx_available()]). CPU optimisers stay on the CPU.
 #' @param .verbose Logical. Controls verbosity. Defaults to `TRUE`.
 #'
 #' @return A numerical matrix with dimensions samples x n_dim containing
@@ -138,7 +115,8 @@ umap_gpu <- function(
   knn_method = c(
     "nndescent",
     "exhaustive",
-    "ivf"
+    "ivf",
+    "pipnn"
   ),
   nn_params = params_nn_gpu(),
   umap_params = params_umap_gpu(),
@@ -218,6 +196,150 @@ umap_gpu <- function(
   res
 }
 
+# densmap ----------------------------------------------------------------------
+
+#' Rust-based densMAP (GPU)
+#'
+#' @description GPU counterpart of [manifoldsR::densmap()]. densMAP is UMAP plus
+#' a density-preserving term: tight populations stay tight in the embedding and
+#' diffuse ones stay diffuse. The kNN search and, by default, the Adam optimiser
+#' run on the GPU.
+#'
+#' @param data Numerical matrix or data frame. The data to embed of shape
+#' samples x features. Will be coerced to a matrix.
+#' @param knn Optional `NearestNeighbours` class. If provided, densMAP will skip
+#' the k-nearest neighbour graph generation and use this one. Defaults to
+#' `NULL`. See [manifoldsR::new_nearest_neighbour()] for details.
+#' @param n_dim Integer. Number of dimensions in the embedding space.
+#' Defaults to `2L`.
+#' @param k Integer. Number of nearest neighbours to consider for manifold
+#' approximation. Larger values result in more global structure being
+#' preserved. Defaults to `15L`.
+#' @param min_dist Numeric. Minimum distance between points in the embedding.
+#' Controls how tightly points are packed. Smaller values result in more
+#' clustered embeddings. Must be >= 0. Defaults to `0.5`. If you use SGD,
+#' consider reducing this!
+#' @param spread Numeric. Effective scale of embedded points. Determines the
+#' scale at which embedded points will be spread out. Defaults to `1.0`.
+#' @param knn_method Character. (Approximate) Nearest neighbour method to use.
+#' One of `"nndescent"`, `"exhaustive"`, `"ivf"` or `"pipnn"`. These are
+#' GPU-accelerated methods; `"pipnn"` builds its graph on the CPU and searches
+#' it on the GPU.
+#' @param nn_params Named list. Nearest neighbour search parameters, see
+#' [params_nn_gpu()].
+#' @param umap_params Named list. UMAP (GPU) algorithm parameters, see
+#' [params_umap_gpu()]. The `"adam_v06"` and `"ibumap"` optimisers are not
+#' available for densMAP.
+#' @param dens_params Named list. The density parameters, see
+#' [manifoldsR::params_densmap()]. `lambda = 0` gives plain UMAP.
+#' @param seed Integer. Random seed for reproducibility. Defaults to `42L`.
+#' @param backend String. One of `c("wgpu", "mlx")`. `"mlx"` runs the kNN
+#' search and the `_gpu` optimisers on MLX (Apple Silicon, needs a build with
+#' the MLX backend, see [mlx_available()]). CPU optimisers stay on the CPU.
+#' @param .verbose Logical. Controls verbosity. Defaults to `TRUE`.
+#'
+#' @return A numerical matrix with dimensions samples x n_dim containing
+#' the densMAP embedding.
+#'
+#' @references Narayan, et al., Nat Biotechnol, 2021
+#'
+#' @export
+densmap_gpu <- function(
+  data,
+  knn = NULL,
+  n_dim = 2L,
+  k = 15L,
+  min_dist = 0.5,
+  spread = 1.0,
+  knn_method = c(
+    "nndescent",
+    "exhaustive",
+    "ivf",
+    "pipnn"
+  ),
+  nn_params = params_nn_gpu(),
+  umap_params = params_umap_gpu(),
+  dens_params = manifoldsR::params_densmap(),
+  seed = 42L,
+  backend = c("wgpu", "mlx"),
+  .verbose = TRUE
+) {
+  backend <- match.arg(backend)
+  assert_backend(backend)
+
+  # transformation
+  if (is.data.frame(data)) {
+    data <- as.matrix(data)
+  }
+  knn_method <- match.arg(knn_method)
+
+  checkmate::assert_matrix(
+    data,
+    mode = "numeric",
+    any.missing = FALSE,
+    min.rows = 2,
+    min.cols = 1
+  )
+  checkmate::assert(
+    checkmate::testNull(knn),
+    checkmate::testClass(knn, "NearestNeighbours")
+  )
+  checkmate::assert_int(n_dim, lower = 1, upper = ncol(data))
+  checkmate::qassert(k, "I1[2,)")
+  checkmate::qassert(min_dist, "N1[0,)")
+  checkmate::qassert(spread, "N1[0,)")
+  checkmate::qassert(.verbose, c("B1", "I1[0, 2]"))
+  checkmate::qassert(seed, "I1")
+  checkmate::assertChoice(backend, c("wgpu", "mlx"))
+
+  manifoldsR:::assertDensParams(dens_params)
+
+  final_umap_params <- .prepare_umap_params_gpu(
+    n = nrow(data),
+    min_dist = min_dist,
+    spread = spread,
+    knn_method = knn_method,
+    nn_params = nn_params,
+    umap_params = umap_params,
+    .verbose = .verbose
+  )
+
+  final_params <- c(final_umap_params, dens_params)
+
+  # check if knn was provided
+  res <- if (!is.null(knn)) {
+    if (.verbose) {
+      message("Using provided kNN graph.")
+    }
+    rs_densmap_from_knn_gpu(
+      embd = data,
+      knn_data = knn,
+      n_dim = n_dim,
+      min_dist = min_dist,
+      spread = spread,
+      k = k,
+      densmap_params = final_params,
+      seed = seed,
+      backend = backend,
+      verbose = parse_verbosity(.verbose)
+    )
+  } else {
+    rs_densmap_gpu(
+      embd = data,
+      n_dim = n_dim,
+      min_dist = min_dist,
+      spread = spread,
+      k = k,
+      densmap_params = final_params,
+      seed = seed,
+      backend = backend,
+      verbose = parse_verbosity(.verbose)
+    )
+  }
+
+  res
+}
+
 # tsne -------------------------------------------------------------------------
 
 ## param combination -----------------------------------------------------------
@@ -244,7 +366,8 @@ umap_gpu <- function(
     c(
       "nndescent",
       "exhaustive",
-      "ivf"
+      "ivf",
+      "pipnn"
     )
   )
   assertNnGpuParams(nn_params)
@@ -288,7 +411,8 @@ umap_gpu <- function(
 #' three inverse FFTs per epoch instead of four each). The last four run on
 #' the CPU.
 #' @param knn_method Character. GPU-accelerated (approximate) nearest
-#' neighbour method to use. One of `"nndescent"`, `"exhaustive"`, or `"ivf"`.
+#' neighbour method to use. One of `"ivf"`, `"exhaustive"`, `"nndescent"` or
+#' `"pipnn"`.
 #' @param nn_params Named list. Nearest neighbour search parameters, see
 #' [params_nn_gpu()]. tSNE usually needs a higher k, hence `"ivf"` is the
 #' default here.
@@ -314,7 +438,8 @@ tsne_gpu <- function(
   knn_method = c(
     "ivf",
     "exhaustive",
-    "nndescent"
+    "nndescent",
+    "pipnn"
   ),
   nn_params = params_nn_gpu(),
   tsne_params = params_tsne_gpu(),
@@ -411,7 +536,10 @@ tsne_gpu <- function(
   phate_params
 ) {
   # checks
-  checkmate::assertChoice(knn_method, c("nndescent", "exhaustive", "ivf"))
+  checkmate::assertChoice(
+    knn_method,
+    c("nndescent", "exhaustive", "ivf", "pipnn")
+  )
   assertNnGpuParams(nn_params)
   assertPhateGpuParams(phate_params)
 
@@ -445,7 +573,8 @@ tsne_gpu <- function(
 #' @param k Integer. Number of nearest neighbours that set the kernel
 #' bandwidth. Defaults to `5L`.
 #' @param knn_method Character. GPU-accelerated (approximate) nearest
-#' neighbour method to use. One of `"ivf"`, `"exhaustive"` or `"nndescent"`.
+#' neighbour method to use. One of `"ivf"`, `"exhaustive"`, `"nndescent"` or
+#' `"pipnn"`.
 #' Defaults to `"ivf"`: the `6 * k + 5` wide search is past the width where
 #' NN-descent keeps up.
 #' @param nn_params Named list. Nearest neighbour search parameters, see
@@ -469,7 +598,7 @@ phate_gpu <- function(
   knn = NULL,
   n_dim = 2L,
   k = 5L,
-  knn_method = c("ivf", "exhaustive", "nndescent"),
+  knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
   nn_params = params_nn_gpu(),
   phate_params = params_phate_gpu(),
   seed = 42L,
@@ -497,7 +626,10 @@ phate_gpu <- function(
   )
   checkmate::qassert(n_dim, "I1[1,)")
   checkmate::qassert(k, "I1[1,)")
-  checkmate::assertChoice(knn_method, c("nndescent", "exhaustive", "ivf"))
+  checkmate::assertChoice(
+    knn_method,
+    c("nndescent", "exhaustive", "ivf", "pipnn")
+  )
   checkmate::qassert(seed, "I1")
   checkmate::assertChoice(backend, c("wgpu", "mlx"))
   checkmate::qassert(.verbose, c("B1", "I1[0, 2]"))

@@ -14,7 +14,7 @@ tsne_gpu_sc(
   n_dim = 2L,
   perplexity = 20,
   approx_type = c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k"),
-  knn_method = c("ivf", "exhaustive", "nndescent"),
+  knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
   nn_params = params_nn_gpu(),
   tsne_params = params_tsne_gpu(),
   seed = 42L,
@@ -23,7 +23,8 @@ tsne_gpu_sc(
 )
 }
 \arguments{
-\item{object}{\code{SingleCells} (or \code{SingleCellsMultiModal}) class.}
+\item{object}{\code{SingleCells} (or \code{SingleCellsMultiModal}),
+\code{SingleCellsSubset} or \code{MetaCells} class.}
 
 \item{use_knn}{Boolean. Defaults to \code{FALSE}. Set to \code{TRUE} to reuse the
 cached kNN; only sensible when the stored \code{k} is at least
@@ -55,7 +56,7 @@ and 50. Defaults to \code{20.0}.}
 FFT interpolation, four or three kernels). See \code{\link[=tsne_gpu]{tsne_gpu()}}.}
 
 \item{knn_method}{String. GPU (approximate) nearest neighbour method. One
-of \code{c("ivf", "exhaustive", "nndescent")}. Default is \code{"ivf"} here, as it
+of \code{c("ivf", "exhaustive", "nndescent", "pipnn")}. Default is \code{"ivf"} here, as it
 deals usually better with the high k in tSNE.}
 
 \item{nn_params}{Named list. GPU kNN parameters, see \code{\link[=params_nn_gpu]{params_nn_gpu()}}.}

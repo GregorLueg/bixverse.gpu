@@ -16,7 +16,7 @@ harmony_gpu_sc(
 )
 }
 \arguments{
-\item{object}{\code{SingleCells} class.}
+\item{object}{\code{SingleCells} or \code{SingleCellsSubset} class.}
 
 \item{batch_column}{String. Column name in the object containing the batch
 labels.}

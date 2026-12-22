@@ -37,7 +37,7 @@ pub use single_cell::seacells_gpu;
 use crate::embeddings::parametric_umap::*;
 use crate::embeddings::phate_gpu::phate_manifold_gpu;
 use crate::embeddings::tsne_gpu::tsne_manifold_gpu;
-use crate::embeddings::umap_gpu::umap_manifold_gpu;
+use crate::embeddings::umap_gpu::{get_params_dens, umap_manifold_gpu};
 use crate::ml::clustering::*;
 use crate::utils::{nearest_neighbours_to_rust, nn_list_to_knn_params_gpu};
 
@@ -80,6 +80,9 @@ extendr_module! {
     // umap gpu
     fn rs_umap_gpu;
     fn rs_umap_from_knn_gpu;
+    // densmap gpu
+    fn rs_densmap_gpu;
+    fn rs_densmap_from_knn_gpu;
     // tsne gpu
     fn rs_tsne_gpu;
     fn rs_tsne_from_knn_gpu;
@@ -328,7 +331,7 @@ pub(crate) fn parse_backend(backend: &str) -> extendr_api::Result<Backend> {
 /// @param embd Numeric matrix of embeddings, cells x features.
 /// @param k Integer. Number of neighbours to return, self excluded.
 /// @param knn_method String. One of
-/// `c("nndescent", "cagra", "exhaustive", "ivf")`.
+/// `c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")`.
 /// @param nn_params A named list with the parameters, see
 /// [bixverse.gpu::params_nn_gpu()]
 /// @param seed Integer. Random seed for reproducibility.
@@ -864,7 +867,7 @@ fn rs_cov_gpu(
 /// for the UMAP generation.
 /// @param seed Integer. Seed for reproducibility.
 /// @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-/// the `"adam_gpu"` optimiser on MLX (Apple Silicon, needs a build with the MLX
+/// the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
 /// backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 /// @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 /// for detailed verbosity.
@@ -896,6 +899,7 @@ fn rs_umap_gpu(
         min_dist,
         spread,
         umap_params,
+        None,
         seed,
         backend,
         verbose,
@@ -924,7 +928,7 @@ fn rs_umap_gpu(
 /// for the UMAP generation.
 /// @param seed Integer. Seed for reproducibility.
 /// @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
-/// the `"adam_gpu"` optimiser on MLX (Apple Silicon, needs a build with the MLX
+/// the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
 /// backend, see [mlx_available()]); CPU optimisers stay on the CPU.
 /// @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
 /// for detailed verbosity.
@@ -958,6 +962,140 @@ fn rs_umap_from_knn_gpu(
         min_dist,
         spread,
         umap_params,
+        None,
+        seed,
+        backend,
+        verbose,
+    )
+    .to_extendr()?;
+
+    Ok(faer_to_r_matrix(res.as_ref()))
+}
+
+/////////////
+// densMAP //
+/////////////
+
+/// densMAP implementation
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// This is the wrapper function into the Rust interface for GPU-accelerated
+/// densMAP: UMAP plus a density-preserving term over the last epochs. GPU
+/// acceleration applies to the kNN search and the optimisation.
+///
+/// @param embd Numerical matrix. The data to use to generate the embeddings.
+/// Should be of dimensions samples x features.
+/// @param n_dim Integer. Number of densMAP dimensions to return.
+/// @param min_dist Numeric. Minimum distance to use.
+/// @param spread Numeric. Spread parameter to use.
+/// @param k Integer. Number of nearest neighbours to consider
+/// @param densmap_params Named list. List that contains all of the key parameters
+/// for the UMAP generation, plus `lambda`, `frac` and `var_shift`, see
+/// [manifoldsR::params_densmap()].
+/// @param seed Integer. Seed for reproducibility.
+/// @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+/// the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+/// backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+/// @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+/// for detailed verbosity.
+///
+/// @return The densMAP embeddings.
+///
+/// @export
+#[extendr]
+#[allow(clippy::too_many_arguments)]
+fn rs_densmap_gpu(
+    embd: RMatrix<f64>,
+    n_dim: usize,
+    min_dist: f64,
+    spread: f64,
+    k: usize,
+    densmap_params: List,
+    seed: usize,
+    #[extendr(default = "\"wgpu\"")] backend: &str,
+    verbose: usize,
+) -> extendr_api::Result<RMatrix<f64>> {
+    let backend = parse_backend(backend)?;
+    let embd = r_matrix_to_faer_fp32(&embd);
+
+    let dens_params = get_params_dens(densmap_params.clone());
+
+    let res = umap_manifold_gpu::<f32>(
+        embd.as_ref(),
+        None,
+        n_dim,
+        k,
+        min_dist,
+        spread,
+        densmap_params,
+        Some(dens_params),
+        seed,
+        backend,
+        verbose,
+    )
+    .to_extendr()?;
+
+    Ok(faer_to_r_matrix(res.as_ref()))
+}
+
+/// densMAP implementation from a pre-computed kNN graph
+///
+/// @description
+/// `r lifecycle::badge("experimental")`
+/// This is the wrapper function into the Rust interface for densMAP and takes a
+/// pre-computed kNN graph, skipping the graph build. GPU acceleration applies
+/// to the optimisation.
+///
+/// @param embd Numerical matrix. The data to use to generate the embeddings.
+/// Should be of dimensions samples x features.
+/// @param knn_data `NearestNeighbours` class from R.
+/// @param n_dim Integer. Number of densMAP dimensions to return.
+/// @param min_dist Numeric. Minimum distance to use.
+/// @param spread Numeric. Spread parameter to use.
+/// @param k Integer. Number of nearest neighbours to consider
+/// @param densmap_params Named list. List that contains all of the key parameters
+/// for the UMAP generation, plus `lambda`, `frac` and `var_shift`, see
+/// [manifoldsR::params_densmap()].
+/// @param seed Integer. Seed for reproducibility.
+/// @param backend String. `"wgpu"` or `"mlx"`. `"mlx"` runs the kNN search and
+/// the `_gpu` optimisers on MLX (Apple Silicon, needs a build with the MLX
+/// backend, see [mlx_available()]); CPU optimisers stay on the CPU.
+/// @param verbose Integer. If `0L` -> silent or `1L` for normal verbosity; `2L`
+/// for detailed verbosity.
+///
+/// @return The densMAP embeddings.
+///
+/// @export
+#[extendr]
+#[allow(clippy::too_many_arguments)]
+fn rs_densmap_from_knn_gpu(
+    embd: RMatrix<f64>,
+    knn_data: List,
+    n_dim: usize,
+    min_dist: f64,
+    spread: f64,
+    k: usize,
+    densmap_params: List,
+    seed: usize,
+    #[extendr(default = "\"wgpu\"")] backend: &str,
+    verbose: usize,
+) -> extendr_api::Result<RMatrix<f64>> {
+    let backend = parse_backend(backend)?;
+    let embd = r_matrix_to_faer_fp32(&embd);
+    let knn = nearest_neighbours_to_rust(knn_data);
+
+    let dens_params = get_params_dens(densmap_params.clone());
+
+    let res = umap_manifold_gpu::<f32>(
+        embd.as_ref(),
+        knn,
+        n_dim,
+        k,
+        min_dist,
+        spread,
+        densmap_params,
+        Some(dens_params),
         seed,
         backend,
         verbose,

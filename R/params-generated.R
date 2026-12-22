@@ -88,7 +88,7 @@ params_kmeans_gpu <- function(
 #'
 #' @description GPU sibling of [bixverse::params_knn_defaults()]. The GPU
 #' indices take a different knob set: there is no Annoy and no HNSW on the
-#' device, so what survives is exhaustive, IVF and NN-descent.
+#' device, so what survives is exhaustive, IVF, NN-descent and PiPNN.
 #'
 #' @details
 #' `"nndescent"` hands back the kNN graph the descent built, with no index and
@@ -105,7 +105,7 @@ params_kmeans_gpu <- function(
 #'  which uses `sqrt(n_cells) * 0.5` and then adjusts for the simulated
 #'  doublets. Defaults to `15L`.
 #'  \item knn_method - String. The GPU index to use. One of `c("exhaustive",
-#'  "ivf", "nndescent", "cagra")`. Defaults to `"exhaustive"`.
+#'  "ivf", "nndescent", "cagra", "pipnn")`. Defaults to `"exhaustive"`.
 #'  \item ann_dist - String. Manhattan is not supported by the GPU kernels. One
 #'  of `c("euclidean", "cosine")`. Defaults to `"euclidean"`.
 #'  \item n_list - Integer or `NULL`. IVF only. Number of clusters. `NULL` gives
@@ -125,12 +125,16 @@ params_kmeans_gpu <- function(
 #'  \item refine_knn - Integer or `NULL`. NN-descent and CAGRA. 2-hop refinement
 #'  sweeps after the descent. Buys graph quality at a linear cost. `NULL` gives
 #'  0. Defaults to `NULL`.
-#'  \item beam_width - Integer or `NULL`. CAGRA only, which includes NN-descent
-#'  on a cross-query. Beam width when querying. Defaults to `NULL`.
-#'  \item max_beam_iters - Integer or `NULL`. CAGRA only, which includes
-#'  NN-descent on a cross-query. Beam search iterations. Defaults to `NULL`.
-#'  \item n_entry_points - Integer or `NULL`. CAGRA only, which includes
-#'  NN-descent on a cross-query. Entry points when querying. Defaults to `NULL`.
+#'  \item pipnn_r - Integer or `NULL`. PiPNN only. Maximum out-degree of the
+#'  graph, built on the CPU. `NULL` gives 32. Defaults to `NULL`.
+#'  \item beam_width - Integer or `NULL`. PiPNN and CAGRA, the latter including
+#'  NN-descent on a cross-query. Beam width when querying. Defaults to `NULL`.
+#'  \item max_beam_iters - Integer or `NULL`. PiPNN and CAGRA, the latter
+#'  including NN-descent on a cross-query. Beam search iterations. Defaults to
+#'  `NULL`.
+#'  \item n_entry_points - Integer or `NULL`. PiPNN and CAGRA, the latter
+#'  including NN-descent on a cross-query. Entry points when querying. Defaults
+#'  to `NULL`.
 #' }
 #'
 #' @export
@@ -147,6 +151,7 @@ params_knn_gpu_defaults <- function() {
     delta = 0.001,
     rho = NULL,
     refine_knn = NULL,
+    pipnn_r = NULL,
     beam_width = NULL,
     max_beam_iters = NULL,
     n_entry_points = NULL
@@ -312,15 +317,18 @@ params_nebula_gpu <- function(
 #' for the descent. Defaults to `0.001`.
 #' @param rho Numeric or `NULL`. NNDescent and CAGRA GPU: Sample rate for the
 #' descent. Defaults to `NULL`.
-#' @param beam_width Integer or `NULL`. CAGRA GPU: Beam width for beam search.
-#' If not provided will be set to `max(c(k, node_degree_final, 16L)) * 2`.
+#' @param pipnn_r Integer or `NULL`. PiPNN: Maximum out-degree of the graph,
+#' which is built on the CPU. If `NULL`, defaults to `32` on the Rust side.
+#' Defaults to `NULL`.
+#' @param beam_width Integer or `NULL`. CAGRA GPU and PiPNN: Beam width for beam
+#' search. Picked on the Rust side from `k` and the graph degree if `NULL`.
+#' Defaults to `NULL`.
+#' @param max_beam_iters Integer or `NULL`. CAGRA GPU and PiPNN: Maximum number
+#' of beam search iterations. If not provided, defaults to `3 * beam_width`.
 #' Ignored by UMAP, tSNE and PHATE. Defaults to `NULL`.
-#' @param max_beam_iters Integer or `NULL`. CAGRA GPU: Maximum number of beam
-#' search iterations. If not provided, defaults to `3 * beam_width`. Ignored by
-#' UMAP, tSNE and PHATE. Defaults to `NULL`.
-#' @param n_entry_points Integer or `NULL`. CAGRA GPU: Number of entry points
-#' for beam search. If not provided, defaults to `8L`. Ignored by UMAP, tSNE and
-#' PHATE. Defaults to `NULL`.
+#' @param n_entry_points Integer or `NULL`. CAGRA GPU and PiPNN: Number of entry
+#' points for beam search. If not provided, defaults to `8L`. Ignored by UMAP,
+#' tSNE and PHATE. Defaults to `NULL`.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{
@@ -342,15 +350,18 @@ params_nebula_gpu <- function(
 #'  for the descent. Defaults to `0.001`.
 #'  \item rho - Numeric or `NULL`. NNDescent and CAGRA GPU: Sample rate for the
 #'  descent. Defaults to `NULL`.
-#'  \item beam_width - Integer or `NULL`. CAGRA GPU: Beam width for beam search.
-#'  If not provided will be set to `max(c(k, node_degree_final, 16L)) * 2`.
-#'  Ignored by UMAP, tSNE and PHATE. Defaults to `NULL`.
-#'  \item max_beam_iters - Integer or `NULL`. CAGRA GPU: Maximum number of beam
-#'  search iterations. If not provided, defaults to `3 * beam_width`. Ignored by
+#'  \item pipnn_r - Integer or `NULL`. PiPNN: Maximum out-degree of the graph,
+#'  which is built on the CPU. If `NULL`, defaults to `32` on the Rust side.
+#'  Defaults to `NULL`.
+#'  \item beam_width - Integer or `NULL`. CAGRA GPU and PiPNN: Beam width for
+#'  beam search. Picked on the Rust side from `k` and the graph degree if
+#'  `NULL`. Defaults to `NULL`.
+#'  \item max_beam_iters - Integer or `NULL`. CAGRA GPU and PiPNN: Maximum
+#'  number of beam search iterations. If not provided, defaults to `3 *
+#'  beam_width`. Ignored by UMAP, tSNE and PHATE. Defaults to `NULL`.
+#'  \item n_entry_points - Integer or `NULL`. CAGRA GPU and PiPNN: Number of
+#'  entry points for beam search. If not provided, defaults to `8L`. Ignored by
 #'  UMAP, tSNE and PHATE. Defaults to `NULL`.
-#'  \item n_entry_points - Integer or `NULL`. CAGRA GPU: Number of entry points
-#'  for beam search. If not provided, defaults to `8L`. Ignored by UMAP, tSNE
-#'  and PHATE. Defaults to `NULL`.
 #' }
 #'
 #' @export
@@ -363,6 +374,7 @@ params_nn_gpu <- function(
   n_tree = NULL,
   delta = 0.001,
   rho = NULL,
+  pipnn_r = NULL,
   beam_width = NULL,
   max_beam_iters = NULL,
   n_entry_points = NULL
@@ -378,6 +390,7 @@ params_nn_gpu <- function(
   checkmate::qassert(n_tree, c("I1", "0"))
   checkmate::qassert(delta, "N1")
   checkmate::qassert(rho, c("N1", "0"))
+  checkmate::qassert(pipnn_r, c("I1[1,)", "0"))
   checkmate::qassert(beam_width, c("I1", "0"))
   checkmate::qassert(max_beam_iters, c("I1", "0"))
   checkmate::qassert(n_entry_points, c("I1", "0"))
@@ -392,6 +405,7 @@ params_nn_gpu <- function(
     n_tree = n_tree,
     delta = delta,
     rho = rho,
+    pipnn_r = pipnn_r,
     beam_width = beam_width,
     max_beam_iters = max_beam_iters,
     n_entry_points = n_entry_points
@@ -1254,16 +1268,19 @@ params_tsne_gpu <- function(
 #' @param mix_weight Numeric. Balance between fuzzy union and directed graph
 #' during symmetrisation. Defaults to `1.0`.
 #' @param lr Numeric. Learning rate. Defaults to `1.0`.
-#' @param n_epochs Integer or `NULL`. Number of optimisation epochs. Defaults to
-#' `NULL`.
+#' @param n_epochs Integer or `NULL`. Number of optimisation epochs. `NULL`
+#' gives 500 up to 10,000 samples and 200 above. Defaults to `NULL`.
 #' @param neg_sample_rate Integer. Number of negative samples per positive
 #' sample. Defaults to `5L`.
 #' @param gamma Numeric. Repulsion strength. Defaults to `1.0`.
 #' @param optimiser String. The optimiser for the embedding. `"sgd_parallel"` is
 #' lock-free (Hogwild!) and not reproducible run to run with more than one
 #' thread. `"adam_v06_gpu"` (GPU) and `"adam_v06"` (CPU) are the Adam of
-#' umap-learn 0.6, meant to pair with `init = "recursive"`. One of
-#' `c("adam_gpu", "adam_v06_gpu", "adam_parallel", "adam_v06", "sgd",
+#' umap-learn 0.6, meant to pair with `init = "recursive"`. `"ibumap_gpu"` (GPU)
+#' and `"ibumap"` (CPU) replace the negative sampling by a repulsive field on an
+#' FFT grid, `"ibumap_moments"` (CPU) uses the form of the field from the ibUMAP
+#' paper. 2D only. One of `c("adam_gpu", "adam_v06_gpu", "ibumap_gpu",
+#' "adam_parallel", "adam_v06", "ibumap", "ibumap_moments", "sgd",
 #' "sgd_parallel", "adam")`. Defaults to `"adam_gpu"`.
 #' @param init String. Embedding initialisation method. `"recursive"` is the
 #' recursive label propagation initialisation of umap-learn 0.6. One of
@@ -1280,17 +1297,20 @@ params_tsne_gpu <- function(
 #'  \item mix_weight - Numeric. Balance between fuzzy union and directed graph
 #'  during symmetrisation. Defaults to `1.0`.
 #'  \item lr - Numeric. Learning rate. Defaults to `1.0`.
-#'  \item n_epochs - Integer or `NULL`. Number of optimisation epochs. Defaults
-#'  to `NULL`.
+#'  \item n_epochs - Integer or `NULL`. Number of optimisation epochs. `NULL`
+#'  gives 500 up to 10,000 samples and 200 above. Defaults to `NULL`.
 #'  \item neg_sample_rate - Integer. Number of negative samples per positive
 #'  sample. Defaults to `5L`.
 #'  \item gamma - Numeric. Repulsion strength. Defaults to `1.0`.
 #'  \item optimiser - String. The optimiser for the embedding. `"sgd_parallel"`
 #'  is lock-free (Hogwild!) and not reproducible run to run with more than one
 #'  thread. `"adam_v06_gpu"` (GPU) and `"adam_v06"` (CPU) are the Adam of
-#'  umap-learn 0.6, meant to pair with `init = "recursive"`. One of
-#'  `c("adam_gpu", "adam_v06_gpu", "adam_parallel", "adam_v06", "sgd",
-#'  "sgd_parallel", "adam")`. Defaults to `"adam_gpu"`.
+#'  umap-learn 0.6, meant to pair with `init = "recursive"`. `"ibumap_gpu"`
+#'  (GPU) and `"ibumap"` (CPU) replace the negative sampling by a repulsive
+#'  field on an FFT grid, `"ibumap_moments"` (CPU) uses the form of the field
+#'  from the ibUMAP paper. 2D only. One of `c("adam_gpu", "adam_v06_gpu",
+#'  "ibumap_gpu", "adam_parallel", "adam_v06", "ibumap", "ibumap_moments",
+#'  "sgd", "sgd_parallel", "adam")`. Defaults to `"adam_gpu"`.
 #'  \item init - String. Embedding initialisation method. `"recursive"` is the
 #'  recursive label propagation initialisation of umap-learn 0.6. One of
 #'  `c("spectral", "pca", "random", "recursive")`. Defaults to `"spectral"`.
@@ -1310,8 +1330,11 @@ params_umap_gpu <- function(
   optimiser = c(
     "adam_gpu",
     "adam_v06_gpu",
+    "ibumap_gpu",
     "adam_parallel",
     "adam_v06",
+    "ibumap",
+    "ibumap_moments",
     "sgd",
     "sgd_parallel",
     "adam"
@@ -1335,8 +1358,11 @@ params_umap_gpu <- function(
     c(
       "adam_gpu",
       "adam_v06_gpu",
+      "ibumap_gpu",
       "adam_parallel",
       "adam_v06",
+      "ibumap",
+      "ibumap_moments",
       "sgd",
       "sgd_parallel",
       "adam"

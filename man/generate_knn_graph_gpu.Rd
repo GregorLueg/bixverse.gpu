@@ -7,7 +7,7 @@
 generate_knn_graph_gpu(
   data,
   k,
-  knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
+  knn_method = c("nndescent", "cagra", "exhaustive", "ivf", "pipnn"),
   nn_params = params_nn_gpu(),
   seed = 42L,
   extract_knn = lifecycle::deprecated(),
@@ -22,8 +22,8 @@ neighbours on. Rows are observations, columns are features.}
 \item{k}{Integer. The number of nearest neighbours to compute.}
 
 \item{knn_method}{Character. The algorithm to use for nearest neighbour
-search. One of \code{c("nndescent", "cagra", "exhaustive", "ivf")}. Defaults to
-\code{"nndescent"}.}
+search. One of \code{c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")}.
+Defaults to \code{"nndescent"}.}
 
 \item{nn_params}{List. Output of \code{\link[=params_nn_gpu]{params_nn_gpu()}}.}
 
@@ -44,7 +44,7 @@ A nearest neighbours class object with 1-indexed neighbour indices
 and distances. Euclidean distances are true L2, not squared.
 }
 \description{
-This function generates a kNN graph based on a given numeric matrix. Four
+This function generates a kNN graph based on a given numeric matrix. Five
 different GPU-accelerated versions are available
 \itemize{
 \item \code{"nndescent"} - The NN-descent kNN graph itself, no index and no
@@ -54,5 +54,7 @@ searched.
 \item \code{"exhaustive"} - Exact nearest neighbour search via GPU.
 \item \code{"ivf"} - Inverted file index that clusters the data with k-means
 and probes a few of the clusters at query time.
+\item \code{"pipnn"} - PiPNN graph, built on the CPU and beam searched on the
+GPU.
 }
 }

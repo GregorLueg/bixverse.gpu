@@ -326,8 +326,7 @@ S7::method(scenic_grn_sc_gpu, MetaCells) <- function(
   sparse_data <- mc_counts_to_list(
     object,
     cell_indices = cell_indices,
-    gene_indices = gene_idx,
-    assay = "raw"
+    gene_indices = gene_idx
   )
 
   # 0-indexed positions within the filtered matrix

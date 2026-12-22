@@ -16,21 +16,25 @@ name = 'bixverse_gpu'
 mlx = ["ann-search-rs/mlx", "bixverse-r/mlx", "manifolds-rs/mlx"]
 
 [dependencies]
-ann-search-rs = { version = "0.13.1", features = [ "gpu" ] }
+ann-search-rs = { version = "0.15.0", features = [ "gpu" ] }
 burn = { version = "0.22.0", default-features = false, features = [ "std", "wgpu", "flex", "autodiff" ] }
-bixverse-r = { version = "0.11.0", default-features = false, features = [ "sc-gpu", "bonsai" ] }
-cubecl = "0.11.0"
-cubecl-utils-rs = "0.2.0"
+bixverse-r = { version = "0.15.1", default-features = false, features = [ "sc-gpu", "bonsai" ] }
+cubecl = "0.11.4"
+cubecl-utils-rs = "0.3.0"
 extendr-api = "0.9.0"
 faer = { version = '0.24.4', default-features = false, features = [ "std", "rayon", "sparse-linalg", "rand" ] }
 indexmap = "2.13.0"
-manifolds-rs = { version = "0.10.2", features = [ "fft_tsne", "gpu", "parametric" ] }
+manifolds-rs = { version = "0.13.0", features = [ "fft_tsne", "gpu", "parametric" ] }
 rand_distr = "0.5.1"
 rustc-hash = "2.1.1"
 [target.'cfg(target_os = "macos")'.dependencies]
-bixverse-r = { version = "0.11.0", default-features = false, features = [
+bixverse-r = { version = "0.15.1", default-features = false, features = [
     "accelerate",
 ] }
+
+# Until bixverse-rs 0.15.2 is released
+[patch.crates-io]
+bixverse-r = { path = "../../../../../../bixverse-rs/.claude/worktrees/r-param-conversions/crates/bixverse-r" }
 
 [profile.dev.package.faer]
 opt-level = 3

@@ -12,8 +12,8 @@ params_umap_gpu(
   n_epochs = NULL,
   neg_sample_rate = 5L,
   gamma = 1,
-  optimiser = c("adam_gpu", "adam_v06_gpu", "adam_parallel", "adam_v06", "sgd",
-    "sgd_parallel", "adam"),
+  optimiser = c("adam_gpu", "adam_v06_gpu", "ibumap_gpu", "adam_parallel", "adam_v06",
+    "ibumap", "ibumap_moments", "sgd", "sgd_parallel", "adam"),
   init = c("spectral", "pca", "random", "recursive"),
   randomised = FALSE
 )
@@ -30,8 +30,8 @@ during symmetrisation. Defaults to \code{1.0}.}
 
 \item{lr}{Numeric. Learning rate. Defaults to \code{1.0}.}
 
-\item{n_epochs}{Integer or \code{NULL}. Number of optimisation epochs. Defaults to
-\code{NULL}.}
+\item{n_epochs}{Integer or \code{NULL}. Number of optimisation epochs. \code{NULL}
+gives 500 up to 10,000 samples and 200 above. Defaults to \code{NULL}.}
 
 \item{neg_sample_rate}{Integer. Number of negative samples per positive
 sample. Defaults to \code{5L}.}
@@ -41,8 +41,10 @@ sample. Defaults to \code{5L}.}
 \item{optimiser}{String. The optimiser for the embedding. \code{"sgd_parallel"} is
 lock-free (Hogwild!) and not reproducible run to run with more than one
 thread. \code{"adam_v06_gpu"} (GPU) and \code{"adam_v06"} (CPU) are the Adam of
-umap-learn 0.6, meant to pair with \code{init = "recursive"}. One of
-\code{c("adam_gpu", "adam_v06_gpu", "adam_parallel", "adam_v06", "sgd", "sgd_parallel", "adam")}. Defaults to \code{"adam_gpu"}.}
+umap-learn 0.6, meant to pair with \code{init = "recursive"}. \code{"ibumap_gpu"} (GPU)
+and \code{"ibumap"} (CPU) replace the negative sampling by a repulsive field on an
+FFT grid, \code{"ibumap_moments"} (CPU) uses the form of the field from the ibUMAP
+paper. 2D only. One of \code{c("adam_gpu", "adam_v06_gpu", "ibumap_gpu", "adam_parallel", "adam_v06", "ibumap", "ibumap_moments", "sgd", "sgd_parallel", "adam")}. Defaults to \code{"adam_gpu"}.}
 
 \item{init}{String. Embedding initialisation method. \code{"recursive"} is the
 recursive label propagation initialisation of umap-learn 0.6. One of
@@ -61,16 +63,18 @@ binary search. Defaults to \code{1e-05}.
 \item mix_weight - Numeric. Balance between fuzzy union and directed graph
 during symmetrisation. Defaults to \code{1.0}.
 \item lr - Numeric. Learning rate. Defaults to \code{1.0}.
-\item n_epochs - Integer or \code{NULL}. Number of optimisation epochs. Defaults
-to \code{NULL}.
+\item n_epochs - Integer or \code{NULL}. Number of optimisation epochs. \code{NULL}
+gives 500 up to 10,000 samples and 200 above. Defaults to \code{NULL}.
 \item neg_sample_rate - Integer. Number of negative samples per positive
 sample. Defaults to \code{5L}.
 \item gamma - Numeric. Repulsion strength. Defaults to \code{1.0}.
 \item optimiser - String. The optimiser for the embedding. \code{"sgd_parallel"}
 is lock-free (Hogwild!) and not reproducible run to run with more than one
 thread. \code{"adam_v06_gpu"} (GPU) and \code{"adam_v06"} (CPU) are the Adam of
-umap-learn 0.6, meant to pair with \code{init = "recursive"}. One of
-\code{c("adam_gpu", "adam_v06_gpu", "adam_parallel", "adam_v06", "sgd", "sgd_parallel", "adam")}. Defaults to \code{"adam_gpu"}.
+umap-learn 0.6, meant to pair with \code{init = "recursive"}. \code{"ibumap_gpu"}
+(GPU) and \code{"ibumap"} (CPU) replace the negative sampling by a repulsive
+field on an FFT grid, \code{"ibumap_moments"} (CPU) uses the form of the field
+from the ibUMAP paper. 2D only. One of \code{c("adam_gpu", "adam_v06_gpu", "ibumap_gpu", "adam_parallel", "adam_v06", "ibumap", "ibumap_moments", "sgd", "sgd_parallel", "adam")}. Defaults to \code{"adam_gpu"}.
 \item init - String. Embedding initialisation method. \code{"recursive"} is the
 recursive label propagation initialisation of umap-learn 0.6. One of
 \code{c("spectral", "pca", "random", "recursive")}. Defaults to \code{"spectral"}.

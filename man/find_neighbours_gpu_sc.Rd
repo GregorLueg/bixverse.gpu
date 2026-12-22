@@ -9,7 +9,7 @@ find_neighbours_gpu_sc(
   embd_to_use = "pca",
   no_embd_to_use = NULL,
   modality = c("rna", "adt", "atac"),
-  knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
+  knn_method = c("nndescent", "cagra", "exhaustive", "ivf", "pipnn"),
   nn_params = params_nn_gpu(),
   k = 15L,
   graph_params = bixverse::params_knn_graph_defaults(),
@@ -23,7 +23,8 @@ find_neighbours_gpu_sc(
 )
 }
 \arguments{
-\item{object}{\code{SingleCells} (or \code{SingleCellsMultiModal}) class.}
+\item{object}{\code{SingleCells} (or \code{SingleCellsMultiModal}),
+\code{SingleCellsSubset} or \code{MetaCells} class.}
 
 \item{embd_to_use}{String. The embedding to use.}
 
@@ -34,7 +35,8 @@ use. If \code{NULL} all will be used.}
 \code{SingleCellsMultiModal}, \code{"atac"} a \code{SingleCellsMultiModal} or a
 \code{SingleCellsAtac}.}
 
-\item{knn_method}{String. One of \code{c("nndescent", "cagra", "exhaustive", "ivf")}.}
+\item{knn_method}{String. One of
+\code{c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")}.}
 
 \item{nn_params}{List. Output of \code{\link[=params_nn_gpu]{params_nn_gpu()}}.}
 
@@ -68,7 +70,7 @@ selected modality slot.
 \description{
 This function generates kNN data using GPU-accelerated algorithms via the
 \code{bixverse.gpu} package, then turns it into a \code{SingleCellConnectivity} for
-downstream clustering. See \code{\link[=generate_gpu_knn_sc]{generate_gpu_knn_sc()}} for the three searches on
+downstream clustering. See \code{\link[=generate_gpu_knn_sc]{generate_gpu_knn_sc()}} for the searches on
 offer. This function lives in a separate package from the CPU-based
 \code{\link[bixverse:find_neighbours_sc]{find_neighbours_sc()}} so that users without GPU hardware do not need to
 install the GPU dependencies.

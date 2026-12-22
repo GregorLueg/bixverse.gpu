@@ -13,22 +13,16 @@
 #' bixverse.gpu to keep the agent in sync with the code.
 #'
 #' @details
-#' The reference files are plain markdown and work anywhere. Only the entry file
-#' differs between agents:
-#' \itemize{
-#'   \item `"claude"` writes `SKILL.md` with the YAML frontmatter Claude Code
-#'   uses to decide when to load the skill. Discovery is automatic.
-#'   \item `"codex"` and `"generic"` write `AGENTS.md` with the frontmatter
-#'   stripped, since no other agent reads it. There is no auto-discovery, so
-#'   point the agent at the directory yourself.
-#' }
+#' `SKILL.md` follows the Agent Skills open standard, so the same files serve
+#' every agent; only the directory differs. `"claude"` installs to
+#' `.claude/skills`, `"codex"` to `.agents/skills`, which Codex and other agents
+#' scan. Run a project install from the project root.
 #'
-#' @param dest String or `NULL`. Directory to install into. `NULL` picks the
-#' default for `agent`: `"~/.claude/skills"` for `"claude"` and
-#' `"~/.codex/skills"` for `"codex"`. Required for `"generic"`. The skill lands
-#' in a `bixverse-gpu` subdirectory of this.
-#' @param agent String. One of `c("claude", "codex", "generic")`. Controls the
-#' name of the entry file and whether the frontmatter is kept.
+#' @param dest String or `NULL`. Skills directory to install into; the skill
+#' lands in a `bixverse-gpu` subdirectory. Overrides `agent` and `scope`.
+#' @param agent String. One of `c("claude", "codex")`.
+#' @param scope String. One of `c("user", "project")`: under the home
+#' directory, or under the working directory.
 #' @param overwrite Boolean. Replace an existing installation. Defaults to
 #' `FALSE`, in which case an existing `bixverse-gpu` directory causes an error
 #' rather than a silent clobber.
@@ -39,34 +33,29 @@
 #'
 #' @examples
 #' \dontrun{
-#' # Claude Code, into ~/.claude/skills, auto-discovered
+#' # Claude Code, into ~/.claude/skills
 #' install_agent_skill_gpu()
 #'
-#' # Codex, into ~/.codex/skills as AGENTS.md
-#' install_agent_skill_gpu(agent = "codex")
+#' # Codex and other open standard agents, into ./.agents/skills
+#' install_agent_skill_gpu(agent = "codex", scope = "project")
 #'
 #' # refresh after a package upgrade
 #' install_agent_skill_gpu(overwrite = TRUE)
 #' }
 install_agent_skill_gpu <- function(
   dest = NULL,
-  agent = c("claude", "codex", "generic"),
+  agent = c("claude", "codex"),
+  scope = c("user", "project"),
   overwrite = FALSE
 ) {
   agent <- match.arg(agent)
+  scope <- match.arg(scope)
 
   # checks
   checkmate::qassert(dest, c("S1", "0"))
+  checkmate::assertChoice(agent, c("claude", "codex"))
+  checkmate::assertChoice(scope, c("user", "project"))
   checkmate::qassert(overwrite, "B1")
-
-  if (is.null(dest)) {
-    dest <- switch(
-      agent,
-      claude = "~/.claude/skills",
-      codex = "~/.codex/skills",
-      generic = stop("`dest` is required when `agent = \"generic\"`.")
-    )
-  }
 
   source_dir <- system.file("skills", "bixverse-gpu", package = "bixverse.gpu")
   if (source_dir == "") {
@@ -76,10 +65,12 @@ install_agent_skill_gpu <- function(
     ))
   }
 
-  dest <- path.expand(dest)
+  dest <- path.expand(
+    if (is.null(dest)) bixverse:::.agent_skill_dir(agent, scope) else dest
+  )
   target <- file.path(dest, "bixverse-gpu")
 
-  if (dir.exists(target)) {
+  if (dir.exists(target) || bixverse:::.is_symlink(target)) {
     if (!overwrite) {
       stop(sprintf(
         "A bixverse-gpu skill already exists at %s. Re-run with `overwrite = TRUE`.",
@@ -96,27 +87,8 @@ install_agent_skill_gpu <- function(
     stop(sprintf("Failed to install the agent skill to %s", target))
   }
 
-  entry <- file.path(target, "SKILL.md")
-
-  if (agent != "claude") {
-    lines <- bixverse:::.strip_frontmatter(readLines(entry, warn = FALSE))
-    writeLines(lines, file.path(target, "AGENTS.md"))
-    unlink(entry)
-    entry <- file.path(target, "AGENTS.md")
-  }
-
   message(sprintf("bixverse.gpu agent skill installed to %s", target))
-  message(switch(
-    agent,
-    claude = "Start a new Claude Code session to pick it up.",
-    sprintf(
-      paste(
-        "No auto-discovery outside Claude Code. Point your agent at %s,",
-        "or symlink it into the project you are working in."
-      ),
-      entry
-    )
-  ))
+  message("Start a new agent session to pick it up.")
 
   invisible(target)
 }

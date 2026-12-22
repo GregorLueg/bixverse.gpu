@@ -26,6 +26,49 @@ use rustc_hash::FxHashMap;
 /// * `3` - Distance metric
 pub type NeighboursData = Result<(Vec<Vec<usize>>, Vec<Vec<f32>>, usize, String)>;
 
+/////////////////
+// Meta cells  //
+/////////////////
+
+/// Read the meta cell counts from R.
+///
+/// `list_to_sparse_matrix()` only knows a single value layer, so the
+/// normalised one is read here.
+///
+/// ### Params
+///
+/// * `sparse_data` - The list from `bixverse::mc_counts_to_list()`: `data` (raw
+///   counts), `data_2` (normalised counts), `indptr`, `indices`, `cs_type`,
+///   `nrow` and `ncol`.
+///
+/// ### Returns
+///
+/// Meta cells x genes with the raw counts in `data` and the normalised counts
+/// in `data_2`.
+pub fn mc_counts_from_r_list(sparse_data: List) -> Result<CompressedSparseData2<f64, f32>> {
+    let norm: Vec<f32> = sparse_data
+        .dollar("data_2")?
+        .as_real_slice()
+        .ok_or_else(|| Error::Other("Meta cell counts: 'data_2' missing or not double".into()))?
+        .r_float_convert();
+    let raw: CompressedSparseData2<f64> = list_to_sparse_matrix(sparse_data, false).to_extendr()?;
+
+    if raw.data.len() != norm.len() {
+        return Err(Error::Other(
+            "Meta cell counts: 'data' and 'data_2' differ in length".into(),
+        ));
+    }
+
+    Ok(CompressedSparseData2::from_parts(
+        raw.data,
+        raw.indices,
+        raw.indptr,
+        Some(norm),
+        raw.cs_type,
+        raw.shape,
+    ))
+}
+
 /////////
 // kNN //
 /////////

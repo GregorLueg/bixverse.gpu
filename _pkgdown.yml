@@ -105,6 +105,8 @@ reference:
     contents:
       - umap_gpu
       - umap_gpu_sc
+      - densmap_gpu
+      - densmap_gpu_sc
       - params_umap_gpu
       - params_nn_gpu
   - title: GPU-accelerated t-SNE
@@ -186,6 +188,8 @@ reference:
       - rs_seacells_gpu
       - rs_umap_gpu
       - rs_umap_from_knn_gpu
+      - rs_densmap_gpu
+      - rs_densmap_from_knn_gpu
       - rs_tsne_gpu
       - rs_tsne_from_knn_gpu
       - rs_phate_gpu

@@ -112,104 +112,157 @@ expect_true(
   info = "umap gpu sgd_parallel separates clusters"
 )
 
+### pipnn and ibumap -----------------------------------------------------------
+
+variants <- list(
+  pipnn = list(knn_method = "pipnn", optimiser = "adam_gpu"),
+  ibumap_gpu = list(knn_method = "exhaustive", optimiser = "ibumap_gpu"),
+  ibumap = list(knn_method = "exhaustive", optimiser = "ibumap"),
+  ibumap_moments = list(
+    knn_method = "exhaustive",
+    optimiser = "ibumap_moments"
+  )
+)
+
+for (variant in names(variants)) {
+  embd <- umap_gpu(
+    data = cluster_data,
+    knn_method = variants[[variant]]$knn_method,
+    k = 5L,
+    umap_params = params_umap_gpu(optimiser = variants[[variant]]$optimiser),
+    .verbose = FALSE
+  )
+  sep <- check_cluster_separation(embd, cluster_membership)
+
+  expect_true(
+    current = identical(dim(embd), c(n_samples, 2L)) && all(is.finite(embd)),
+    info = sprintf("umap gpu %s - result correctly returned", variant)
+  )
+  expect_true(
+    current = mean(sep$within_dists) < mean(sep$between_dists),
+    info = sprintf("umap gpu %s - separates clusters", variant)
+  )
+}
+
+expect_error(
+  current = umap_gpu(
+    data = cluster_data,
+    n_dim = 3L,
+    knn_method = "exhaustive",
+    k = 5L,
+    umap_params = params_umap_gpu(optimiser = "ibumap_gpu"),
+    .verbose = FALSE
+  ),
+  info = "umap gpu ibumap_gpu - 2D only"
+)
+
+### mlx optimisers -------------------------------------------------------------
+
+if (mlx_available()) {
+  for (optimiser in c("adam_gpu", "adam_v06_gpu", "ibumap_gpu")) {
+    embd <- umap_gpu(
+      data = cluster_data,
+      knn_method = "exhaustive",
+      k = 5L,
+      umap_params = params_umap_gpu(optimiser = optimiser),
+      backend = "mlx",
+      .verbose = FALSE
+    )
+    sep <- check_cluster_separation(embd, cluster_membership)
+
+    expect_true(
+      current = all(is.finite(embd)) &&
+        mean(sep$within_dists) < mean(sep$between_dists),
+      info = sprintf("umap mlx %s - separates clusters", optimiser)
+    )
+  }
+}
+
+## densmap gpu -----------------------------------------------------------------
+
+# three blobs that differ in spread only, which plain UMAP flattens
+set.seed(42L)
+blob_sd <- rep(c(0.2, 1, 3), each = 100L)
+blob_centre <- rep(c(-30, 0, 30), each = 100L)
+blobs <- matrix(rnorm(300L * 10L), nrow = 300L) * blob_sd + blob_centre
+
+#' Correlation of the log local radii in the input and in the embedding
+density_cor <- function(embd, k = 15L) {
+  radius <- function(x) {
+    d <- as.matrix(dist(x))
+    log(apply(d, 1, \(row) mean(sort(row)[2:(k + 1L)])))
+  }
+  cor(radius(blobs), radius(embd))
+}
+
+blobs_umap <- umap_gpu(blobs, knn_method = "exhaustive", .verbose = FALSE)
+blobs_densmap <- densmap_gpu(blobs, knn_method = "exhaustive", .verbose = FALSE)
+blobs_densmap_cpu <- manifoldsR::densmap(
+  blobs,
+  knn_method = "exhaustive",
+  .verbose = FALSE
+)
+
+expect_true(
+  current = identical(dim(blobs_densmap), c(300L, 2L)) &&
+    all(is.finite(blobs_densmap)),
+  info = "densmap gpu - result correctly returned"
+)
+
+expect_true(
+  current = density_cor(blobs_densmap) > density_cor(blobs_umap),
+  info = "densmap gpu - preserves density better than umap"
+)
+
+expect_true(
+  current = density_cor(blobs_densmap) > density_cor(blobs_densmap_cpu) - 0.1,
+  info = "densmap gpu - density preservation on par with the CPU"
+)
+
+blobs_knn <- generate_knn_graph_gpu(
+  blobs,
+  k = 15L,
+  knn_method = "exhaustive",
+  .verbose = FALSE
+)
+
+expect_true(
+  current = density_cor(
+    densmap_gpu(blobs, knn = blobs_knn, .verbose = FALSE)
+  ) >
+    density_cor(blobs_umap),
+  info = "densmap gpu - pre-computed kNN"
+)
+
+for (optimiser in c("adam_v06_gpu", "ibumap_gpu")) {
+  expect_error(
+    current = densmap_gpu(
+      blobs,
+      knn_method = "exhaustive",
+      umap_params = params_umap_gpu(optimiser = optimiser),
+      .verbose = FALSE
+    ),
+    info = sprintf("densmap gpu - rejects %s", optimiser)
+  )
+}
+
 ## .prepare_umap_params_gpu ----------------------------------------------------
 
 ### n_epochs resolution --------------------------------------------------------
 
-prep_adam_gpu_large <- .prepare_umap_params_gpu(
+prep_auto_epochs <- .prepare_umap_params_gpu(
   n = 20000L,
   min_dist = 0.1,
   spread = 1.0,
   knn_method = "exhaustive",
   nn_params = params_nn_gpu(),
-  umap_params = params_umap_gpu(optimiser = "adam_gpu"),
+  umap_params = params_umap_gpu(),
   .verbose = FALSE
 )
 
-expect_equal(
-  current = prep_adam_gpu_large$n_epochs,
-  target = 500L,
-  info = "adam_gpu always gets n_epochs = 500"
-)
-
-prep_adam_parallel_large <- .prepare_umap_params_gpu(
-  n = 20000L,
-  min_dist = 0.1,
-  spread = 1.0,
-  knn_method = "exhaustive",
-  nn_params = params_nn_gpu(),
-  umap_params = params_umap_gpu(optimiser = "adam_parallel"),
-  .verbose = FALSE
-)
-
-expect_equal(
-  current = prep_adam_parallel_large$n_epochs,
-  target = 500L,
-  info = "adam_parallel always gets n_epochs = 500"
-)
-
-prep_sgd_small <- .prepare_umap_params_gpu(
-  n = 5000L,
-  min_dist = 0.1,
-  spread = 1.0,
-  knn_method = "nndescent",
-  nn_params = params_nn_gpu(),
-  umap_params = params_umap_gpu(optimiser = "sgd"),
-  .verbose = FALSE
-)
-
-expect_equal(
-  current = prep_sgd_small$n_epochs,
-  target = 500L,
-  info = "sgd with n <= 10000 gets n_epochs = 500"
-)
-
-prep_sgd_large <- .prepare_umap_params_gpu(
-  n = 20000L,
-  min_dist = 0.1,
-  spread = 1.0,
-  knn_method = "ivf",
-  nn_params = params_nn_gpu(),
-  umap_params = params_umap_gpu(optimiser = "sgd"),
-  .verbose = FALSE
-)
-
-expect_equal(
-  current = prep_sgd_large$n_epochs,
-  target = 200L,
-  info = "sgd with n > 10000 gets n_epochs = 200"
-)
-
-prep_adam_large <- .prepare_umap_params_gpu(
-  n = 20000L,
-  min_dist = 0.1,
-  spread = 1.0,
-  knn_method = "nndescent",
-  nn_params = params_nn_gpu(),
-  umap_params = params_umap_gpu(optimiser = "adam"),
-  .verbose = FALSE
-)
-
-expect_equal(
-  current = prep_adam_large$n_epochs,
-  target = 500L,
-  info = "adam with n > 10000 gets n_epochs = 500"
-)
-
-prep_sgd_parallel_large <- .prepare_umap_params_gpu(
-  n = 20000L,
-  min_dist = 0.1,
-  spread = 1.0,
-  knn_method = "nndescent",
-  nn_params = params_nn_gpu(),
-  umap_params = params_umap_gpu(optimiser = "sgd_parallel"),
-  .verbose = FALSE
-)
-
-expect_equal(
-  current = prep_sgd_parallel_large$n_epochs,
-  target = 200L,
-  info = "sgd_parallel with n > 10000 gets n_epochs = 200"
+expect_null(
+  current = prep_auto_epochs$n_epochs,
+  info = "n_epochs = NULL is left for Rust to resolve"
 )
 
 prep_user_epochs <- .prepare_umap_params_gpu(

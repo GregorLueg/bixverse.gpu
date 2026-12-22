@@ -175,3 +175,32 @@ expect_true(
   current = dist_diff_cagra_gpu <= 1e-3,
   info = "gpu cagra index - distance"
 )
+
+### pipnn ----------------------------------------------------------------------
+
+gpu_pipnn <- rs_gpu_knn(
+  embd = data,
+  k = k,
+  knn_method = "pipnn",
+  nn_params = params_nn_gpu(dist_metric = "euclidean"),
+  seed = 42L,
+  verbose = 0L
+)
+
+expect_true(
+  current = calc_recall_bioc(
+    knn_mat = bioc_knn$index,
+    rs_knn_mat = gpu_pipnn$indices
+  ) >=
+    0.98,
+  info = "gpu pipnn index - recall"
+)
+
+expect_true(
+  current = calc_dist_bioc(
+    knn_dist = bioc_knn$distance,
+    gpu_pipnn$dist
+  ) <=
+    1e-3,
+  info = "gpu pipnn index - distance"
+)

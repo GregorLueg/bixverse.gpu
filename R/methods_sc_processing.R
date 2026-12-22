@@ -49,6 +49,59 @@
   embd
 }
 
+#' Run a GPU kNN search on an embedding
+#'
+#' @param embd Numeric matrix. Cells x dimensions, with the cell names as row
+#' names.
+#' @param k Integer. Number of neighbours.
+#' @param knn_method String. One of
+#' `c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")`.
+#' @param nn_params List. Output of [params_nn_gpu()].
+#' @param seed Integer. For reproducibility.
+#' @param backend String. One of `c("wgpu", "mlx")`.
+#' @param .verbose Boolean or integer. Controls verbosity.
+#'
+#' @return A `SingleCellNearestNeighbour`.
+#'
+#' @keywords internal
+.run_gpu_knn <- function(
+  embd,
+  k,
+  knn_method,
+  nn_params,
+  seed,
+  backend,
+  .verbose
+) {
+  # checks
+  checkmate::assertMatrix(embd, mode = "numeric")
+  checkmate::qassert(k, "I1[1,)")
+  checkmate::assertChoice(
+    knn_method,
+    c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")
+  )
+  assertNnGpuParams(nn_params)
+  checkmate::qassert(seed, "I1")
+  checkmate::assertChoice(backend, c("wgpu", "mlx"))
+  checkmate::qassert(.verbose, c("B1", "I1[0,2]"))
+
+  if (.verbose) {
+    message(sprintf("Generating GPU kNN data with %s method.", knn_method))
+  }
+
+  knn_raw <- rs_gpu_knn(
+    embd = embd,
+    k = k,
+    knn_method = knn_method,
+    nn_params = nn_params,
+    seed = seed,
+    backend = backend,
+    verbose = parse_verbosity(.verbose)
+  )
+
+  new_sc_knn(knn_data = knn_raw, used_cells = row.names(embd))
+}
+
 #' Fold the deprecated kNN arguments into the current ones
 #'
 #' @param knn_method String. Current argument.
@@ -114,13 +167,14 @@
 #'
 #' @description
 #' This function generates a `SingleCellNearestNeighbour` object using
-#' GPU-accelerated kNN algorithms via the `bixverse.gpu` package. Four methods
+#' GPU-accelerated kNN algorithms via the `bixverse.gpu` package. Five methods
 #' are available: `"nndescent"` hands back the NN-descent kNN graph itself, with
 #' no index and no search, and tops up rows the descent left short with an
 #' exact search; `"cagra"` prunes the same graph into a CAGRA navigational graph
 #' and beam searches it; `"exhaustive"` performs an exact brute-force search on
-#' the GPU; and `"ivf"` builds an inverted file index that partitions the
-#' embedding space into Voronoi cells and probes only a subset at query time.
+#' the GPU; `"ivf"` builds an inverted file index that partitions the embedding
+#' space into Voronoi cells and probes only a subset at query time; and
+#' `"pipnn"` builds a PiPNN graph on the CPU and beam searches it on the GPU.
 #' This function is the GPU counterpart of [generate_knn_sc()].
 #'
 #' @param object `SingleCells` (or `SingleCellsMultiModal`) class.
@@ -133,7 +187,8 @@
 #' @param modality String. One of `c("rna", "adt", "atac")`. `"adt"` needs a
 #' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
 #' `SingleCellsAtac`.
-#' @param knn_method String. One of `c("nndescent", "cagra", "exhaustive", "ivf")`.
+#' @param knn_method String. One of
+#' `c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")`.
 #' @param nn_params List. Output of [bixverse.gpu::params_nn_gpu()].
 #' @param k Integer. Number of neighbours.
 #' @param seed Integer. For reproducibility.
@@ -158,7 +213,7 @@ generate_gpu_knn_sc <- S7::new_generic(
     cells_to_use = NULL,
     no_embd_to_use = NULL,
     modality = c("rna", "adt", "atac"),
-    knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
+    knn_method = c("nndescent", "cagra", "exhaustive", "ivf", "pipnn"),
     nn_params = params_nn_gpu(),
     k = 15L,
     seed = 42L,
@@ -185,7 +240,7 @@ S7::method(generate_gpu_knn_sc, SingleCells) <- function(
   cells_to_use = NULL,
   no_embd_to_use = NULL,
   modality = c("rna", "adt", "atac"),
-  knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
+  knn_method = c("nndescent", "cagra", "exhaustive", "ivf", "pipnn"),
   nn_params = params_nn_gpu(),
   k = 15L,
   seed = 42L,
@@ -209,7 +264,7 @@ S7::method(generate_gpu_knn_sc, SingleCells) <- function(
   )
   knn_method <- match.arg(
     resolved$knn_method,
-    c("nndescent", "cagra", "exhaustive", "ivf")
+    c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")
   )
   nn_params <- resolved$nn_params
   k <- resolved$k
@@ -221,7 +276,7 @@ S7::method(generate_gpu_knn_sc, SingleCells) <- function(
   checkmate::assertChoice(modality, c("rna", "adt", "atac"))
   checkmate::assertChoice(
     knn_method,
-    c("nndescent", "cagra", "exhaustive", "ivf")
+    c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")
   )
   assertNnGpuParams(nn_params)
   checkmate::qassert(k, "I1[1,)")
@@ -242,21 +297,15 @@ S7::method(generate_gpu_knn_sc, SingleCells) <- function(
     return(NULL)
   }
 
-  if (.verbose) {
-    message(sprintf("Generating GPU kNN data with %s method.", knn_method))
-  }
-
-  knn_raw <- rs_gpu_knn(
+  .run_gpu_knn(
     embd = embd,
     k = k,
     knn_method = knn_method,
     nn_params = nn_params,
     seed = seed,
     backend = backend,
-    verbose = bixverse:::parse_verbosity(.verbose)
+    .verbose = .verbose
   )
-
-  new_sc_knn(knn_data = knn_raw, used_cells = row.names(embd))
 }
 
 ## find neighbours (GPU) -------------------------------------------------------
@@ -266,19 +315,21 @@ S7::method(generate_gpu_knn_sc, SingleCells) <- function(
 #' @description
 #' This function generates kNN data using GPU-accelerated algorithms via the
 #' `bixverse.gpu` package, then turns it into a `SingleCellConnectivity` for
-#' downstream clustering. See [generate_gpu_knn_sc()] for the three searches on
+#' downstream clustering. See [generate_gpu_knn_sc()] for the searches on
 #' offer. This function lives in a separate package from the CPU-based
 #' [find_neighbours_sc()] so that users without GPU hardware do not need to
 #' install the GPU dependencies.
 #'
-#' @param object `SingleCells` (or `SingleCellsMultiModal`) class.
+#' @param object `SingleCells` (or `SingleCellsMultiModal`),
+#' `SingleCellsSubset` or `MetaCells` class.
 #' @param embd_to_use String. The embedding to use.
 #' @param no_embd_to_use Optional integer. Number of embedding dimensions to
 #' use. If `NULL` all will be used.
 #' @param modality String. One of `c("rna", "adt", "atac")`. `"adt"` needs a
 #' `SingleCellsMultiModal`, `"atac"` a `SingleCellsMultiModal` or a
 #' `SingleCellsAtac`.
-#' @param knn_method String. One of `c("nndescent", "cagra", "exhaustive", "ivf")`.
+#' @param knn_method String. One of
+#' `c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")`.
 #' @param nn_params List. Output of [bixverse.gpu::params_nn_gpu()].
 #' @param k Integer. Number of neighbours.
 #' @param graph_params List. Output of
@@ -307,7 +358,7 @@ find_neighbours_gpu_sc <- S7::new_generic(
     embd_to_use = "pca",
     no_embd_to_use = NULL,
     modality = c("rna", "adt", "atac"),
-    knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
+    knn_method = c("nndescent", "cagra", "exhaustive", "ivf", "pipnn"),
     nn_params = params_nn_gpu(),
     k = 15L,
     graph_params = bixverse::params_knn_graph_defaults(),
@@ -325,17 +376,15 @@ find_neighbours_gpu_sc <- S7::new_generic(
   }
 )
 
-#' @method find_neighbours_gpu_sc SingleCells
+#' @method find_neighbours_gpu_sc ScOrMc
 #'
 #' @import bixverse
-#'
-#' @export
-S7::method(find_neighbours_gpu_sc, SingleCells) <- function(
+S7::method(find_neighbours_gpu_sc, bixverse:::ScOrMc) <- function(
   object,
   embd_to_use = "pca",
   no_embd_to_use = NULL,
   modality = c("rna", "adt", "atac"),
-  knn_method = c("nndescent", "cagra", "exhaustive", "ivf"),
+  knn_method = c("nndescent", "cagra", "exhaustive", "ivf", "pipnn"),
   nn_params = params_nn_gpu(),
   k = 15L,
   graph_params = bixverse::params_knn_graph_defaults(),
@@ -361,7 +410,7 @@ S7::method(find_neighbours_gpu_sc, SingleCells) <- function(
   )
   knn_method <- match.arg(
     resolved$knn_method,
-    c("nndescent", "cagra", "exhaustive", "ivf")
+    c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")
   )
   nn_params <- resolved$nn_params
   k <- resolved$k
@@ -376,13 +425,12 @@ S7::method(find_neighbours_gpu_sc, SingleCells) <- function(
     graph_params <- snn_params
   }
 
-  checkmate::assertTRUE(S7::S7_inherits(object, SingleCells))
   checkmate::qassert(embd_to_use, "S1")
   checkmate::qassert(no_embd_to_use, c("I1", "0"))
   checkmate::assertChoice(modality, c("rna", "adt", "atac"))
   checkmate::assertChoice(
     knn_method,
-    c("nndescent", "cagra", "exhaustive", "ivf")
+    c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")
   )
   assertNnGpuParams(nn_params)
   checkmate::qassert(k, "I1[1,)")
@@ -393,7 +441,14 @@ S7::method(find_neighbours_gpu_sc, SingleCells) <- function(
 
   modality <- bixverse:::.resolve_modality(object, modality)
 
-  if (!embd_to_use %in% get_available_embeddings(object, modality = modality)) {
+  embd <- .gpu_knn_embedding(
+    object = object,
+    embd_to_use = embd_to_use,
+    cells_to_use = NULL,
+    no_embd_to_use = no_embd_to_use,
+    modality = modality
+  )
+  if (is.null(embd)) {
     warning("The desired embedding was not found. Returning class as is.")
     return(object)
   }
@@ -401,14 +456,11 @@ S7::method(find_neighbours_gpu_sc, SingleCells) <- function(
   # hard tier: the kNN indices built here go straight to Rust downstream
   assert_sc_state(object, artefacts = embd_to_use, modality = modality)
 
-  knn_data <- generate_gpu_knn_sc(
-    object = object,
-    embd_to_use = embd_to_use,
-    no_embd_to_use = no_embd_to_use,
-    modality = modality,
+  knn_data <- .run_gpu_knn(
+    embd = embd,
+    k = k,
     knn_method = knn_method,
     nn_params = nn_params,
-    k = k,
     seed = seed,
     backend = backend,
     .verbose = .verbose
@@ -596,7 +648,8 @@ S7::method(calculate_pca_gpu_sc, SingleCells) <- function(
 #' graphs of at least 50,000 cells; smaller graphs run on the CPU. `0` is the
 #' largest cluster.
 #'
-#' @param object `SingleCells` or `SingleCellsSubset` class from `bixverse`.
+#' @param object `SingleCells`, `SingleCellsSubset` or `MetaCells` class from
+#' `bixverse`.
 #' @param cluster_algorithm String. One of `c("leiden", "louvain")`.
 #' @param res Numeric. The modularity resolution parameter, see
 #' [leiden_clustering_gpu()].
@@ -633,14 +686,10 @@ find_clusters_gpu_sc <- S7::new_generic(
   }
 )
 
-## SingleCells -----------------------------------------------------------------
-
-#' @method find_clusters_gpu_sc SingleCells
-#'
-#' @export
+#' @method find_clusters_gpu_sc ScOrMc
 #'
 #' @import bixverse
-S7::method(find_clusters_gpu_sc, SingleCells) <- function(
+S7::method(find_clusters_gpu_sc, bixverse:::ScOrMc) <- function(
   object,
   cluster_algorithm = c("leiden", "louvain"),
   res = 1.0,
@@ -650,73 +699,8 @@ S7::method(find_clusters_gpu_sc, SingleCells) <- function(
   .verbose = TRUE,
   ...
 ) {
-  .find_clusters_gpu(
-    object = object,
-    cluster_algorithm = match.arg(cluster_algorithm),
-    res = res,
-    name = name,
-    modality = match.arg(modality),
-    seed = seed,
-    .verbose = .verbose,
-    ...
-  )
-}
-
-## SingleCellsSubset -----------------------------------------------------------
-
-#' @method find_clusters_gpu_sc SingleCellsSubset
-#'
-#' @export
-#'
-#' @import bixverse
-S7::method(find_clusters_gpu_sc, SingleCellsSubset) <- function(
-  object,
-  cluster_algorithm = c("leiden", "louvain"),
-  res = 1.0,
-  name = NULL,
-  modality = c("rna", "adt", "atac", "wnn"),
-  seed = 42L,
-  .verbose = TRUE,
-  ...
-) {
-  .find_clusters_gpu(
-    object = object,
-    cluster_algorithm = match.arg(cluster_algorithm),
-    res = res,
-    name = name,
-    modality = match.arg(modality),
-    seed = seed,
-    .verbose = .verbose,
-    ...
-  )
-}
-
-## implementation --------------------------------------------------------------
-
-#' Run the GPU graph clustering and write it to the obs table
-#'
-#' @param object `SingleCells` or `SingleCellsSubset` class.
-#' @param cluster_algorithm String. One of `c("leiden", "louvain")`.
-#' @param res Numeric. The modularity resolution parameter.
-#' @param name Optional string. The name of the obs column.
-#' @param modality String. One of `c("rna", "adt", "atac", "wnn")`.
-#' @param seed Integer. For reproducibility.
-#' @param .verbose Boolean or integer. Controls verbosity.
-#' @param ... Passed to [leiden_clustering_gpu()].
-#'
-#' @return The object with the added clustering in the obs table.
-#'
-#' @keywords internal
-.find_clusters_gpu <- function(
-  object,
-  cluster_algorithm,
-  res,
-  name,
-  modality,
-  seed,
-  .verbose,
-  ...
-) {
+  cluster_algorithm <- match.arg(cluster_algorithm)
+  modality <- match.arg(modality)
   if (is.null(name)) {
     name <- sprintf("%s_clustering", cluster_algorithm)
   }

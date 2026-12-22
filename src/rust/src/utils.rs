@@ -46,8 +46,8 @@ where
 /// ### Params
 ///
 /// * `r_list` - The nearest neighbour parameters.
-/// * `knn_method` - One of `"exhaustive"`, `"ivf"`, `"nndescent"` or
-///   `"cagra"`.
+/// * `knn_method` - One of `"exhaustive"`, `"ivf"`, `"nndescent"`,
+///   `"cagra"` or `"pipnn"`.
 /// * `k` - Number of neighbours to return.
 ///
 /// ### Returns
@@ -78,6 +78,7 @@ pub fn nn_list_to_knn_params_gpu(r_list: List, knn_method: &str, k: usize) -> Re
             .unwrap_or(defaults.delta),
         rho: nn.get("rho").and_then(|v| v.as_real()).map(|v| v as f32),
         refine_knn: defaults.refine_knn,
+        pipnn_r: count("pipnn_r"),
         beam_width: count("beam_width"),
         max_beam_iters: count("max_beam_iters"),
         n_entry_points: count("n_entry_points"),

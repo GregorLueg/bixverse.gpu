@@ -20,6 +20,7 @@
 //!
 //! Every entry point also takes `backend = "mlx"`.
 
+use crate::single_cell::sc_utils::mc_counts_from_r_list;
 use crate::{parse_backend, Backend};
 use bixverse_r::gpu::methods_gpu::nmf_consensus_gpu::{
     nmf_consensus_run_sparse_gpu, nmf_k_sweep_run_sparse_gpu, nmf_multiple_run_sparse_gpu,
@@ -119,21 +120,21 @@ fn load_sc_sparse(
     Ok(csc)
 }
 
-/// Cast the R-native `<f64, f64>` sparse layout into the `f32` the GPU wants.
+/// Narrow the raw meta cell counts to the `f32` the GPU wants.
 ///
 /// ### Params
 ///
-/// * `sparse_mat` - The sparse matrix as it came across from R.
+/// * `sparse_mat` - The counts as they came across from R.
 ///
 /// ### Returns
 ///
-/// The same matrix, same layout, narrowed to `f32`.
-fn cast_sparse_f32(sparse_mat: CompressedSparseData2<f64, f64>) -> CompressedSparseData2<f32> {
+/// The same matrix, same layout, with both layers in `f32`.
+fn cast_sparse_f32(sparse_mat: CompressedSparseData2<f64, f32>) -> CompressedSparseData2<f32> {
     CompressedSparseData2::from_parts(
         sparse_mat.data.r_float_convert(),
         sparse_mat.indices,
         sparse_mat.indptr,
-        sparse_mat.data_2.map(|x| x.r_float_convert()),
+        sparse_mat.data_2,
         sparse_mat.cs_type,
         sparse_mat.shape,
     )
@@ -955,9 +956,7 @@ fn rs_nmf_single_mc_gpu(
 ) -> Result<List> {
     let backend = parse_backend(backend)?;
 
-    let sparse: CompressedSparseData2<f64, f64> =
-        list_to_sparse_matrix(sparse_data, true).to_extendr()?;
-    let sparse = cast_sparse_f32(sparse);
+    let sparse = cast_sparse_f32(mc_counts_from_r_list(sparse_data)?);
     let nmf_hals_opt: HalsOpts<f32> = hals_opts_from_r_list(nmf_hals_params, seed)?;
 
     let nmf_res = run_nmf_single(
@@ -1016,9 +1015,7 @@ fn rs_nmf_multi_mc_gpu(
 ) -> Result<List> {
     let backend = parse_backend(backend)?;
 
-    let sparse: CompressedSparseData2<f64, f64> =
-        list_to_sparse_matrix(sparse_data, true).to_extendr()?;
-    let sparse = cast_sparse_f32(sparse);
+    let sparse = cast_sparse_f32(mc_counts_from_r_list(sparse_data)?);
     let nmf_hals_opt: HalsOpts<f32> = hals_opts_from_r_list(nmf_hals_params, seed)?;
 
     let nmf_res = run_nmf_multi(
@@ -1086,9 +1083,7 @@ fn rs_nmf_consensus_mc_gpu(
 ) -> Result<List> {
     let backend = parse_backend(backend)?;
 
-    let sparse: CompressedSparseData2<f64, f64> =
-        list_to_sparse_matrix(sparse_data, true).to_extendr()?;
-    let sparse = cast_sparse_f32(sparse);
+    let sparse = cast_sparse_f32(mc_counts_from_r_list(sparse_data)?);
     let nmf_hals_opt: HalsOpts<f32> = hals_opts_from_r_list(nmf_hals_params, seed)?;
     let consensus_opt: ConsensusParams<f32> = ConsensusParams::from_r_list(nmf_consensus_params)?;
 
@@ -1156,9 +1151,7 @@ fn rs_nmf_k_sweep_mc_gpu(
 ) -> Result<List> {
     let backend = parse_backend(backend)?;
 
-    let sparse: CompressedSparseData2<f64, f64> =
-        list_to_sparse_matrix(sparse_data, true).to_extendr()?;
-    let sparse = cast_sparse_f32(sparse);
+    let sparse = cast_sparse_f32(mc_counts_from_r_list(sparse_data)?);
     let k_range = k_range.r_int_convert();
     let nmf_hals_opt: HalsOpts<f32> = hals_opts_from_r_list(nmf_hals_params, seed)?;
     let consensus_opt: ConsensusParams<f32> = ConsensusParams::from_r_list(nmf_consensus_params)?;

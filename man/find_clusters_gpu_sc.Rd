@@ -16,7 +16,8 @@ find_clusters_gpu_sc(
 )
 }
 \arguments{
-\item{object}{\code{SingleCells} or \code{SingleCellsSubset} class from \code{bixverse}.}
+\item{object}{\code{SingleCells}, \code{SingleCellsSubset} or \code{MetaCells} class from
+\code{bixverse}.}
 
 \item{cluster_algorithm}{String. One of \code{c("leiden", "louvain")}.}
 

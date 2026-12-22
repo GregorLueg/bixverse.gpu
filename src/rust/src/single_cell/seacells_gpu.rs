@@ -164,7 +164,11 @@ fn rs_seacells_gpu(
     Ok(list!(
         assignments = assignments_to_r_list(&assignments, res.base.n_total),
         aggregated = list!(
-            indptr = aggregated.indptr.r_int_convert(),
+            indptr = aggregated
+                .indptr
+                .iter()
+                .map(|&p| p as i32)
+                .collect::<Vec<i32>>(),
             indices = aggregated.indices.r_int_convert(),
             raw_counts = aggregated.data.r_int_convert(),
             norm_counts = norm_counts.r_float_convert(),

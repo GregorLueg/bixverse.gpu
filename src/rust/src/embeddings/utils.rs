@@ -149,6 +149,17 @@ where
         .get("rho")
         .and_then(|v| v.as_real())
         .map(|v| T::from(v).unwrap());
+    let pipnn = nn_params
+        .get("pipnn_r")
+        .and_then(|v| v.as_integer())
+        .map(|r| PipnnParams {
+            r: r as usize,
+            ..PipnnParams::default()
+        });
+    let beam_width = nn_params
+        .get("beam_width")
+        .and_then(|v| v.as_integer())
+        .map(|v| v as usize);
     Ok(NearestNeighbourParamsGpu {
         dist_metric,
         n_list,
@@ -157,19 +168,21 @@ where
         n_tree,
         delta,
         rho,
+        pipnn,
+        beam_width,
         ..Default::default()
     })
 }
 
 /// Rewrite a kNN method string for the chosen backend.
 ///
-/// The MLX searches in manifolds-rs are the same three methods with an
+/// The MLX searches in manifolds-rs are the same four methods with an
 /// `_mlx` suffix and read the same GPU parameters.
 ///
 /// ### Params
 ///
-/// * `method` - `"exhaustive"`, `"ivf"` or `"nndescent"`, optionally with a
-///   `_gpu` suffix
+/// * `method` - `"exhaustive"`, `"ivf"`, `"nndescent"` or `"pipnn"`,
+///   optionally with a `_gpu` suffix
 /// * `backend` - Device backend
 ///
 /// ### Returns

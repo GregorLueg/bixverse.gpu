@@ -12,7 +12,7 @@ A named list with the following elements:
 \item k - Integer. Number of neighbours. \code{0L} hands the choice to Rust,
 which uses \code{sqrt(n_cells) * 0.5} and then adjusts for the simulated
 doublets. Defaults to \code{15L}.
-\item knn_method - String. The GPU index to use. One of \code{c("exhaustive", "ivf", "nndescent", "cagra")}. Defaults to \code{"exhaustive"}.
+\item knn_method - String. The GPU index to use. One of \code{c("exhaustive", "ivf", "nndescent", "cagra", "pipnn")}. Defaults to \code{"exhaustive"}.
 \item ann_dist - String. Manhattan is not supported by the GPU kernels. One
 of \code{c("euclidean", "cosine")}. Defaults to \code{"euclidean"}.
 \item n_list - Integer or \code{NULL}. IVF only. Number of clusters. \code{NULL} gives
@@ -32,18 +32,22 @@ descent. Defaults to \code{NULL}.
 \item refine_knn - Integer or \code{NULL}. NN-descent and CAGRA. 2-hop refinement
 sweeps after the descent. Buys graph quality at a linear cost. \code{NULL} gives
 0. Defaults to \code{NULL}.
-\item beam_width - Integer or \code{NULL}. CAGRA only, which includes NN-descent
-on a cross-query. Beam width when querying. Defaults to \code{NULL}.
-\item max_beam_iters - Integer or \code{NULL}. CAGRA only, which includes
-NN-descent on a cross-query. Beam search iterations. Defaults to \code{NULL}.
-\item n_entry_points - Integer or \code{NULL}. CAGRA only, which includes
-NN-descent on a cross-query. Entry points when querying. Defaults to \code{NULL}.
+\item pipnn_r - Integer or \code{NULL}. PiPNN only. Maximum out-degree of the
+graph, built on the CPU. \code{NULL} gives 32. Defaults to \code{NULL}.
+\item beam_width - Integer or \code{NULL}. PiPNN and CAGRA, the latter including
+NN-descent on a cross-query. Beam width when querying. Defaults to \code{NULL}.
+\item max_beam_iters - Integer or \code{NULL}. PiPNN and CAGRA, the latter
+including NN-descent on a cross-query. Beam search iterations. Defaults to
+\code{NULL}.
+\item n_entry_points - Integer or \code{NULL}. PiPNN and CAGRA, the latter
+including NN-descent on a cross-query. Entry points when querying. Defaults
+to \code{NULL}.
 }
 }
 \description{
 GPU sibling of \code{\link[bixverse:params_knn_defaults]{bixverse::params_knn_defaults()}}. The GPU
 indices take a different knob set: there is no Annoy and no HNSW on the
-device, so what survives is exhaustive, IVF and NN-descent.
+device, so what survives is exhaustive, IVF, NN-descent and PiPNN.
 }
 \details{
 \code{"nndescent"} hands back the kNN graph the descent built, with no index and

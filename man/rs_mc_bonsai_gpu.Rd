@@ -7,8 +7,8 @@
 rs_mc_bonsai_gpu(sparse_data, gene_indices, bonsai_params, verbose)
 }
 \arguments{
-\item{sparse_data}{List. The raw metacell counts, see
-\code{bixverse::mc_counts_to_list()} with \code{assay = "raw"}.}
+\item{sparse_data}{List. The meta cell counts, see
+\code{\link[bixverse:mc_counts_to_list]{bixverse::mc_counts_to_list()}}.}
 
 \item{gene_indices}{Integer. The candidate genes. (0-indexed!)}
 

@@ -12,7 +12,7 @@ rs_gpu_knn(embd, k, knn_method, nn_params, seed, backend = "wgpu", verbose)
 \item{k}{Integer. Number of neighbours to return, self excluded.}
 
 \item{knn_method}{String. One of
-\code{c("nndescent", "cagra", "exhaustive", "ivf")}.}
+\code{c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")}.}
 
 \item{nn_params}{A named list with the parameters, see
 \code{\link[=params_nn_gpu]{params_nn_gpu()}}}

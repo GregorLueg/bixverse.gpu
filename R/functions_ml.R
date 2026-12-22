@@ -167,7 +167,7 @@ leiden_clustering_gpu <- function(
 #' Generate a k-nearest neighbour graph (GPU-accelerated)
 #'
 #' @description
-#' This function generates a kNN graph based on a given numeric matrix. Four
+#' This function generates a kNN graph based on a given numeric matrix. Five
 #' different GPU-accelerated versions are available
 #' \itemize{
 #'   \item `"nndescent"` - The NN-descent kNN graph itself, no index and no
@@ -177,13 +177,15 @@ leiden_clustering_gpu <- function(
 #'   \item `"exhaustive"` - Exact nearest neighbour search via GPU.
 #'   \item `"ivf"` - Inverted file index that clusters the data with k-means
 #'   and probes a few of the clusters at query time.
+#'   \item `"pipnn"` - PiPNN graph, built on the CPU and beam searched on the
+#'   GPU.
 #' }
 #' @param data Numeric matrix. The embedding or feature matrix to compute
 #' neighbours on. Rows are observations, columns are features.
 #' @param k Integer. The number of nearest neighbours to compute.
 #' @param knn_method Character. The algorithm to use for nearest neighbour
-#' search. One of `c("nndescent", "cagra", "exhaustive", "ivf")`. Defaults to
-#' `"nndescent"`.
+#' search. One of `c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")`.
+#' Defaults to `"nndescent"`.
 #' @param nn_params List. Output of [params_nn_gpu()].
 #' @param seed Integer. For reproducibility. Defaults to `42L`.
 #' @param extract_knn `r lifecycle::badge("deprecated")` Use
@@ -207,7 +209,8 @@ generate_knn_graph_gpu <- function(
     "nndescent",
     "cagra",
     "exhaustive",
-    "ivf"
+    "ivf",
+    "pipnn"
   ),
   nn_params = params_nn_gpu(),
   seed = 42L,
@@ -236,7 +239,7 @@ generate_knn_graph_gpu <- function(
   checkmate::qassert(k, "I1")
   checkmate::assertChoice(
     knn_method,
-    c("nndescent", "cagra", "exhaustive", "ivf")
+    c("nndescent", "cagra", "exhaustive", "ivf", "pipnn")
   )
   assertNnGpuParams(nn_params)
   checkmate::qassert(seed, "I1")

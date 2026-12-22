@@ -10,7 +10,7 @@ tsne_gpu(
   n_dim = 2L,
   perplexity = 20,
   approx_type = c("fft_3k_gpu", "bh", "bh_qd", "fft", "fft_3k"),
-  knn_method = c("ivf", "exhaustive", "nndescent"),
+  knn_method = c("ivf", "exhaustive", "nndescent", "pipnn"),
   nn_params = params_nn_gpu(),
   tsne_params = params_tsne_gpu(),
   seed = 42L,
@@ -43,7 +43,8 @@ three inverse FFTs per epoch instead of four each). The last four run on
 the CPU.}
 
 \item{knn_method}{Character. GPU-accelerated (approximate) nearest
-neighbour method to use. One of \code{"nndescent"}, \code{"exhaustive"}, or \code{"ivf"}.}
+neighbour method to use. One of \code{"ivf"}, \code{"exhaustive"}, \code{"nndescent"} or
+\code{"pipnn"}.}
 
 \item{nn_params}{Named list. Nearest neighbour search parameters, see
 \code{\link[=params_nn_gpu]{params_nn_gpu()}}. tSNE usually needs a higher k, hence \code{"ivf"} is the

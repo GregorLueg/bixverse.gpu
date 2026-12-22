@@ -11,7 +11,7 @@ umap_gpu(
   k = 15L,
   min_dist = 0.5,
   spread = 1,
-  knn_method = c("nndescent", "exhaustive", "ivf"),
+  knn_method = c("nndescent", "exhaustive", "ivf", "pipnn"),
   nn_params = params_nn_gpu(),
   umap_params = params_umap_gpu(),
   seed = 42L,
@@ -43,8 +43,9 @@ consider reducing this!}
 scale at which embedded points will be spread out. Defaults to \code{1.0}.}
 
 \item{knn_method}{Character. (Approximate) Nearest neighbour method to use.
-One of \code{"exhaustive"}, \code{"ivf"} or \code{"nndescent"}. These are
-GPU-accelerated methods.}
+One of \code{"nndescent"}, \code{"exhaustive"}, \code{"ivf"} or \code{"pipnn"}. These are
+GPU-accelerated methods; \code{"pipnn"} builds its graph on the CPU and searches
+it on the GPU.}
 
 \item{nn_params}{Named list. Nearest neighbour search parameters, see
 \code{\link[=params_nn_gpu]{params_nn_gpu()}}.}
@@ -55,9 +56,8 @@ GPU-accelerated methods.}
 \item{seed}{Integer. Random seed for reproducibility. Defaults to \code{42L}.}
 
 \item{backend}{String. One of \code{c("wgpu", "mlx")}. \code{"mlx"} runs the kNN
-search and the \code{"adam_gpu"} optimiser on MLX (Apple Silicon, needs a build
-with the MLX backend, see \code{\link[=mlx_available]{mlx_available()}}). \code{"adam_v06_gpu"} stays on
-WGPU, CPU optimisers stay on the CPU.}
+search and the \verb{_gpu} optimisers on MLX (Apple Silicon, needs a build with
+the MLX backend, see \code{\link[=mlx_available]{mlx_available()}}). CPU optimisers stay on the CPU.}
 
 \item{.verbose}{Logical. Controls verbosity. Defaults to \code{TRUE}.}
 }

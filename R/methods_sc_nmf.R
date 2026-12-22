@@ -213,7 +213,7 @@ S7::method(nmf_gpu_sc, MetaCells) <- function(
   # function body
   sel <- bixverse:::.resolve_mc_nmf_selection(object, cell_ids, gene_ids)
 
-  count_list <- .mc_nmf_counts(object, sel, use_second_layer)
+  count_list <- .mc_nmf_counts(object, sel)
 
   nmf_res <- rs_nmf_single_mc_gpu(
     sparse_data = count_list,
@@ -403,7 +403,7 @@ S7::method(stabilised_nmf_gpu_sc, MetaCells) <- function(
   # function body
   sel <- bixverse:::.resolve_mc_nmf_selection(object, cell_ids, gene_ids)
 
-  count_list <- .mc_nmf_counts(object, sel, use_second_layer)
+  count_list <- .mc_nmf_counts(object, sel)
 
   nmf_res <- rs_nmf_multi_mc_gpu(
     sparse_data = count_list,
@@ -630,7 +630,7 @@ S7::method(consensus_nmf_gpu_sc, MetaCells) <- function(
     n_runs = n_runs
   )
 
-  count_list <- .mc_nmf_counts(object, sel, use_second_layer)
+  count_list <- .mc_nmf_counts(object, sel)
 
   nmf_res <- bixverse:::.run_consensus_nmf(
     .rs_call = rs_nmf_consensus_mc_gpu,
@@ -847,7 +847,7 @@ S7::method(nmf_k_sweep_gpu_sc, MetaCells) <- function(
     n_runs = n_runs
   )
 
-  count_list <- .mc_nmf_counts(object, sel, use_second_layer)
+  count_list <- .mc_nmf_counts(object, sel)
 
   sweep_res <- rs_nmf_k_sweep_mc_gpu(
     sparse_data = count_list,
@@ -887,25 +887,21 @@ S7::method(nmf_k_sweep_gpu_sc, MetaCells) <- function(
 #' Pull the meta cell counts for an NMF run
 #'
 #' @description
-#' All four `MetaCells` methods slice the counts the same way, so the assay
-#' choice lives here rather than four times over.
+#' All four `MetaCells` methods slice the counts the same way.
 #'
 #' @param object `MetaCells` class from `bixverse`.
 #' @param sel List. Output of `bixverse:::.resolve_mc_nmf_selection()`.
-#' @param use_second_layer Boolean. If `TRUE`, takes the normalised counts.
 #'
-#' @returns A named list with `data`, `indptr`, `indices`, `cs_type`, `nrow`
+#' @returns A named list with `data`, `data_2`, `indptr`, `indices`, `cs_type`, `nrow`
 #' and `ncol`, ready for the Rust bindings.
 #'
 #' @keywords internal
-.mc_nmf_counts <- function(object, sel, use_second_layer) {
+.mc_nmf_counts <- function(object, sel) {
   checkmate::assertList(sel)
-  checkmate::qassert(use_second_layer, "B1")
 
   bixverse::mc_counts_to_list(
     object = object,
     cell_indices = sel$cell_indices_1b,
-    gene_indices = sel$gene_indices_1b,
-    assay = if (use_second_layer) "norm" else "raw"
+    gene_indices = sel$gene_indices_1b
   )
 }
