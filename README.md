@@ -48,7 +48,7 @@ Heads up: the R-facing API can still shift between versions.
 - [bixverse](https://github.com/bixverse/bixverse) is the parent package.
   Single cell, bulk, gene set enrichment, ontologies, graphs. Everything here
   plugs into its classes.
-- [bixverse.plots](https://github.com/bixverse/bixverse.plots) for plotting,
+- [bixverse.plots](https://github.com/GregorLueg/bixverse.plots) for plotting,
   with a large number of single cell helpers.
 - [manifoldsR](https://github.com/bixverse/manifoldsR) for manifold learning.
   The GPU UMAP, densMAP, tSNE, PHATE and parametric UMAP here sit next to its CPU
