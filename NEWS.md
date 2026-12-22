@@ -40,6 +40,8 @@
 
 * `params_scrublet_gpu(knn_backend = "cpu")` works with the kNN parameters of
   bixverse 0.11.0.
+* `fast_cluster_gpu_sc()` no longer ignores `n_seeds` when the deprecated
+  `grid_search = TRUE` is set. Results differ for those calls.
 
 ## Dependencies
 
