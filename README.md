@@ -10,7 +10,7 @@
 
 ## What this is
 
-GPU-accelerated methods for [bixverse](https://github.com/GregorLueg/bixverse)
+GPU-accelerated methods for [bixverse](https://github.com/bixverse/bixverse)
 and [manifoldsR](https://github.com/bixverse/manifoldsR), written in Rust on
 [cubecl](https://github.com/tracel-ai/cubecl)/[Burn](https://burn.dev) with the
 WGPU backend. All you need is a GPU that WGPU can talk to: Metal on macOS,
@@ -45,10 +45,10 @@ Heads up: the R-facing API can still shift between versions.
 
 ## The "bixverse ecosystem"
 
-- [bixverse](https://github.com/GregorLueg/bixverse) is the parent package.
+- [bixverse](https://github.com/bixverse/bixverse) is the parent package.
   Single cell, bulk, gene set enrichment, ontologies, graphs. Everything here
   plugs into its classes.
-- [bixverse.plots](https://github.com/GregorLueg/bixverse.plots) for plotting,
+- [bixverse.plots](https://github.com/bixverse/bixverse.plots) for plotting,
   with a large number of single cell helpers.
 - [manifoldsR](https://github.com/bixverse/manifoldsR) for manifold learning.
   The GPU UMAP, densMAP, tSNE, PHATE and parametric UMAP here sit next to its CPU

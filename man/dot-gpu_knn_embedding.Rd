@@ -7,7 +7,8 @@
 .gpu_knn_embedding(object, embd_to_use, cells_to_use, no_embd_to_use, modality)
 }
 \arguments{
-\item{object}{\code{SingleCells} (or \code{SingleCellsMultiModal}) class.}
+\item{object}{\code{SingleCells}, \code{SingleCellsSubset}, \code{MetaCells} or
+\code{SingleCellsMultiModal} class.}
 
 \item{embd_to_use}{String. The embedding to use.}
 

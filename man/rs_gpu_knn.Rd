@@ -37,11 +37,12 @@ neighbours.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
-Builds a kNN graph from an embedding matrix on the GPU. Four searches are
+Builds a kNN graph from an embedding matrix on the GPU. Five searches are
 available: an exact brute-force scan, an IVF index that probes a subset of
-Voronoi cells, the NN-descent kNN graph itself (no index, no search), and a
-CAGRA graph pruned from the NN-descent build and beam searched. Rows the
-descent left short are topped up with an exact search of only those rows.
+Voronoi cells, the NN-descent kNN graph itself (no index, no search), a
+CAGRA graph pruned from the NN-descent build and beam searched, and a PiPNN
+graph built on the CPU and beam searched on the GPU. Rows the descent left
+short are topped up with an exact search of only those rows.
 
 Euclidean distances come back as true L2, not squared.
 }

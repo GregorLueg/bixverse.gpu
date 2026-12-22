@@ -50,11 +50,12 @@ rs_mlx_available <- function() .Call(wrap__rs_mlx_available)
 #'
 #' @description
 #' `r lifecycle::badge("experimental")`
-#' Builds a kNN graph from an embedding matrix on the GPU. Four searches are
+#' Builds a kNN graph from an embedding matrix on the GPU. Five searches are
 #' available: an exact brute-force scan, an IVF index that probes a subset of
-#' Voronoi cells, the NN-descent kNN graph itself (no index, no search), and a
-#' CAGRA graph pruned from the NN-descent build and beam searched. Rows the
-#' descent left short are topped up with an exact search of only those rows.
+#' Voronoi cells, the NN-descent kNN graph itself (no index, no search), a
+#' CAGRA graph pruned from the NN-descent build and beam searched, and a PiPNN
+#' graph built on the CPU and beam searched on the GPU. Rows the descent left
+#' short are topped up with an exact search of only those rows.
 #'
 #' Euclidean distances come back as true L2, not squared.
 #'
@@ -176,7 +177,7 @@ rs_deserialise_parametric_umap <- function(bytes) .Call(wrap__rs_deserialise_par
 #'
 #' @returns A list with
 #' \itemize{
-#'   \item centoids - The centroids matrix (centroids x features)
+#'   \item centroids - The centroids matrix (centroids x features)
 #'   \item assignments - The cluster assignments of the data. (1-indexed.)
 #' }
 #'
@@ -753,8 +754,8 @@ rs_nmf_k_sweep_sc_gpu <- function(f_path_gene, gene_indices, cell_indices, k_ran
 #' data is pre-filtered for the cells/genes you wish to include. Indices in the
 #' sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`.
+#' @param sparse_data A named list with the meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k Integer. Number of latent factors to return. At most 128, the GPU
 #' solver's rank cap.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
@@ -781,8 +782,8 @@ rs_nmf_single_mc_gpu <- function(sparse_data, k, preprocessing, use_second_layer
 #' data is pre-filtered for the cells/genes you wish to include. Indices in the
 #' sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`.
+#' @param sparse_data A named list with the meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k Integer. Number of latent factors per run. At most 128, the GPU
 #' solver's rank cap.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
@@ -811,8 +812,8 @@ rs_nmf_multi_mc_gpu <- function(sparse_data, k, preprocessing, use_second_layer,
 #' sparse data is pre-filtered for the cells/genes you wish to include. Indices
 #' in the sparse data need to be 0-indexed.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`.
+#' @param sparse_data A named list with the meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k Integer. Number of latent factors. Must be at least 2 and at most
 #' 128, the GPU solver's rank cap.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
@@ -847,8 +848,8 @@ rs_nmf_consensus_mc_gpu <- function(sparse_data, k, preprocessing, use_second_la
 #' only, no factors. The matrix is uploaded once and serves every one of the
 #' `length(k_range) * n_runs` solves, which is where the GPU path pays off.
 #'
-#' @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-#' `ncol` and `cs_type`.
+#' @param sparse_data A named list with the meta cell counts, see
+#' [bixverse::mc_counts_to_list()].
 #' @param k_range Integer vector. Ranks to evaluate, every entry at least 2 and
 #' at most 128, the GPU solver's rank cap.
 #' @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.

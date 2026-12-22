@@ -39,7 +39,7 @@ iteration gains no more than this in modularity.}
 
 \item{local_moving}{Optional string. One of \code{c("queue", "coloured")}.
 Applies to the coarser levels only; level 0 always runs the coloured moves on
-the GPU. \code{NULL} is \code{"queue"} for Leiden and \code{"coloured"} for Louvain.}
+the GPU. \code{NULL} is \code{"coloured"}.}
 
 \item{node_order}{Optional string. One of \code{c("bfs", "shuffle")}. Visit order
 of the queue on the coarser levels, \code{"bfs"} (sweep in BFS order from a

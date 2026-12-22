@@ -24,7 +24,7 @@ accelerated k-means.}
 \value{
 A list with
 \itemize{
-\item centoids - The centroids matrix (centroids x features)
+\item centroids - The centroids matrix (centroids x features)
 \item assignments - The cluster assignments of the data. (1-indexed.)
 }
 }

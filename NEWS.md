@@ -116,7 +116,7 @@
   `k = 5L`, a `6 * k + 5` wide search on `knn_method = "ivf"`, 2048 spectral
   landmarks. `phate_gpu_sc()` builds a fresh kNN by default, since the cached one is
   usually far narrower than PHATE wants. New vignette:
-  [GPU-accelerated PHATE](https://gregorlueg.github.io/bixverse.gpu/articles/gpu_phate.html).
+  [GPU-accelerated PHATE](https://bixverse.github.io/bixverse.gpu/articles/gpu_phate.html).
 * `params_umap_gpu(optimiser = "sgd_parallel")`: lock-free (Hogwild!) SGD on
   the CPU for `umap_gpu()` and `umap_gpu_sc()`. Not reproducible run to run
   with more than one thread.

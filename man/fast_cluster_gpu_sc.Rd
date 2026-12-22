@@ -81,5 +81,6 @@ Only the k-means coarsening (and the cell-mediated top-m search) run on the
 GPU. The centroid graph and the community detection stay on the CPU, so the
 speedup tracks how much of the run k-means owns. That share grows with the
 cell count and with \code{n_centroids}. There is no \code{km_type} argument: the GPU
-k-means is full-batch Lloyd's and has no mini-batch path.
+k-means is e-means (mini-batch EMA updates, the default) or full-batch
+Lloyd's, see \code{k_means_algorithm} in \code{\link[=params_sc_fast_cluster_gpu]{params_sc_fast_cluster_gpu()}}.
 }

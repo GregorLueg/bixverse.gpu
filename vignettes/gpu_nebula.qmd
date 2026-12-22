@@ -325,5 +325,5 @@ Benchmark on your own data before committing to the GPU path.
 
 ## Where next
 
-REML on the device isn't there yet; use the CPU path if you need it. There is no
-`MetaCells` method for NEBULA, on the CPU or the GPU.
+REML on the device isn't there yet; use the CPU path if you need it. NEBULA on
+`MetaCells` is CPU-only too, see `bixverse::nebula_mc()`.

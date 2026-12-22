@@ -17,8 +17,8 @@ rs_nmf_multi_mc_gpu(
 )
 }
 \arguments{
-\item{sparse_data}{A named list with \code{data}, \code{indptr}, \code{indices}, \code{nrow},
-\code{ncol} and \code{cs_type}.}
+\item{sparse_data}{A named list with the meta cell counts, see
+\code{\link[bixverse:mc_counts_to_list]{bixverse::mc_counts_to_list()}}.}
 
 \item{k}{Integer. Number of latent factors per run. At most 128, the GPU
 solver's rank cap.}

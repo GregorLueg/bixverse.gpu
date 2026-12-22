@@ -9,7 +9,7 @@ save_parametric_umap(model, path)
 \arguments{
 \item{model}{\code{ParametricUmapModel} you want to save.}
 
-\item{path}{String. The path to the file. Needs to end with \code{".qs"} file
+\item{path}{String. The path to the file. Use a \code{".qs2"} file
 extension.}
 }
 \value{
