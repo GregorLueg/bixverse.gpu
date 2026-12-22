@@ -295,6 +295,49 @@ expect_true(
   info = "fast cluster gpu - deprecated grid arguments still run the grid"
 )
 
+# tested on the resolver: the synthetic clusters are the same for any number of
+# seeds, so the results cannot tell the counts apart
+resolve_n_seeds <- function(
+  n_seeds = 1L,
+  grid_search = lifecycle::deprecated(),
+  no_seeds = lifecycle::deprecated(),
+  n_centroids = lifecycle::deprecated(),
+  snn = lifecycle::deprecated()
+) {
+  suppressWarnings(bixverse.gpu:::.resolve_deprecated_fc_args(
+    fc_params = fc_params,
+    n_seeds = n_seeds,
+    n_centroids = n_centroids,
+    snn = snn,
+    grid_search = grid_search,
+    no_seeds = no_seeds
+  ))$n_seeds
+}
+
+expect_equal(
+  current = resolve_n_seeds(n_seeds = 8L, grid_search = TRUE),
+  target = 8L,
+  info = "fast cluster gpu - explicit n_seeds wins over grid_search"
+)
+
+expect_equal(
+  current = resolve_n_seeds(n_seeds = 8L, grid_search = TRUE, no_seeds = 3L),
+  target = 8L,
+  info = "fast cluster gpu - explicit n_seeds wins over no_seeds"
+)
+
+expect_equal(
+  current = resolve_n_seeds(grid_search = TRUE, no_seeds = 3L),
+  target = 3L,
+  info = "fast cluster gpu - no_seeds still sets the grid"
+)
+
+expect_equal(
+  current = resolve_n_seeds(grid_search = TRUE),
+  target = 10L,
+  info = "fast cluster gpu - grid_search alone keeps the old 10 seeds"
+)
+
 ## reproducibility -------------------------------------------------------------
 
 fc_gpu_a <- fast_cluster_gpu_sc(

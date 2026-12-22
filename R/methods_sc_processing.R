@@ -798,7 +798,8 @@ S7::method(find_clusters_gpu_sc, bixverse:::ScOrMc) <- function(
 #' `params_sc_fast_cluster_gpu(n_centroids = )`.
 #' @param snn `r lifecycle::badge("deprecated")` Use
 #' `params_sc_fast_cluster_gpu(centroid_graph = list(knn_sym = ))`.
-#' @param grid_search `r lifecycle::badge("deprecated")` Use `n_seeds`.
+#' @param grid_search `r lifecycle::badge("deprecated")` Use `n_seeds`, which
+#' wins if both are set.
 #' @param no_seeds `r lifecycle::badge("deprecated")` Use `n_seeds`.
 #' @param .verbose Boolean or integer. Controls verbosity and returns run times.
 #' `FALSE` -> quiet, `TRUE` or `1L` -> normal verbosity, `2L` -> detailed
@@ -982,8 +983,8 @@ S7::method(fast_cluster_gpu_sc, SingleCellsSubset) <- function(
       with = sprintf("%s(n_seeds)", fn)
     )
     checkmate::qassert(grid_search, "B1")
-    # the old grid defaulted to 10 seeds
-    if (grid_search) {
+    # an explicit n_seeds wins; the old grid defaulted to 10 seeds
+    if (grid_search && identical(n_seeds, 1L)) {
       n_seeds <- if (lifecycle::is_present(no_seeds)) no_seeds else 10L
     }
   }
