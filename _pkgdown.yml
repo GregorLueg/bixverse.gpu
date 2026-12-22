@@ -1,4 +1,4 @@
-url: https://gregorlueg.github.io/bixverse.gpu/
+url: https://bixverse.github.io/bixverse.gpu/
 
 template:
   bootstrap: 5
@@ -48,7 +48,7 @@ navbar:
           href: articles/other_gpu.html
     github:
       icon: fab fa-github
-      href: https://github.com/GregorLueg/bixverse.gpu
+      href: https://github.com/bixverse/bixverse.gpu
       aria-label: GitHub
 
 articles:

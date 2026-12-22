@@ -25,3 +25,7 @@
 ^renovate\.json$
 ^vignettes$
 ^data-raw$
+^AGENTS\.md$
+^\.copier-answers\.yml$
+^inst/params$
+^scratch.*\.R$

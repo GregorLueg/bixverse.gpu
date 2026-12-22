@@ -43,6 +43,7 @@ Imports:
     utils,
     zeallot
 Additional_repositories:
-    https://gregorlueg.r-universe.dev
-URL: https://gregorlueg.github.io/bixverse.gpu/
+    https://bixverse.r-universe.dev
+URL: https://bixverse.github.io/bixverse.gpu/, https://github.com/bixverse/bixverse.gpu
+BugReports: https://github.com/bixverse/bixverse.gpu/issues
 Config/roxygen2/version: 8.1.1
