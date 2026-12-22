@@ -645,6 +645,8 @@ dependencies = [
 [[package]]
 name = "bixverse-core"
 version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "95f8e95228233d7e903fb82986a8128d9e4bd3fb393991be492e90022f200e5b"
 dependencies = [
  "ann-search-rs",
  "approx 0.7.0",
@@ -669,6 +671,8 @@ dependencies = [
 [[package]]
 name = "bixverse-gpu"
 version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "134414ed10c62fcece643a730c64e14b17725ec68c8384f38fe496b0d2656147"
 dependencies = [
  "ann-search-rs",
  "bixverse-core",
@@ -688,6 +692,8 @@ dependencies = [
 [[package]]
 name = "bixverse-methods"
 version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3e1c0050b9f966198cbc6f1a84fdae7239f3610133c458c3f70cf23587d4792"
 dependencies = [
  "ann-search-rs",
  "approx 0.7.0",
@@ -710,6 +716,8 @@ dependencies = [
 [[package]]
 name = "bixverse-mlx"
 version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4d20d6609d905dda82fb2b20704ef871efbcec6e00cde216999fea4362f11b17"
 dependencies = [
  "ann-search-rs",
  "approx 0.7.0",
@@ -727,6 +735,8 @@ dependencies = [
 [[package]]
 name = "bixverse-r"
 version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1221cb44d1a46219a37095b7823acfeb05b35f4e56cb85292378f0feb72867cf"
 dependencies = [
  "ann-search-rs",
  "bixverse-rs",
@@ -745,6 +755,8 @@ dependencies = [
 [[package]]
 name = "bixverse-rs"
 version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c5371f18e193b76fada726b1fa8d1d6345d48c616455d9afce0a2ff2ced9fed"
 dependencies = [
  "bixverse-core",
  "bixverse-gpu",
@@ -759,6 +771,8 @@ dependencies = [
 [[package]]
 name = "bixverse-sc"
 version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e48fa53224e2c4e5a0e93a9a3b5c36f3be20b4ace711682931a59527c6b31182"
 dependencies = [
  "ann-search-rs",
  "approx 0.7.0",
@@ -784,6 +798,8 @@ dependencies = [
 [[package]]
 name = "bixverse-sc-data"
 version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "03f99eaf60aade9ef7f50fd5b909612dad26bddc8acebe3232e2a1612c0d442c"
 dependencies = [
  "approx 0.7.0",
  "bincode",
@@ -815,6 +831,8 @@ dependencies = [
 [[package]]
 name = "bixverse-sc-gpu"
 version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0738d395fd59989874eeb86d756d67b7d62b7d6cbd395d7a12e697c16117382c"
 dependencies = [
  "ann-search-rs",
  "approx 0.7.0",
@@ -842,6 +860,8 @@ dependencies = [
 [[package]]
 name = "bixverse-sparse"
 version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5b42b7f15cf1aba4262bc34cc333b1266c9cf1d0ddbeecc0c716116e504fbb24"
 dependencies = [
  "bincode",
  "num-traits",
