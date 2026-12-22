@@ -17,7 +17,7 @@ author: "Gregor Lueg"
 
 NEBULA fits a negative binomial gamma mixed model per gene, with the donor as
 a random effect. Why you'd want that over a Wilcoxon test is covered in the
-[differential expression vignette](https://gregorlueg.github.io/bixverse/articles/differential_expression.html)
+[differential expression vignette](https://bixverse.github.io/bixverse/articles/differential_expression.html)
 in `bixverse`. Read that first. This one only asks two questions: does the GPU
 version give you the same answer, and is it faster?
 
@@ -325,5 +325,5 @@ Benchmark on your own data before committing to the GPU path.
 
 ## Where next
 
-REML on the device isn't there yet; use the CPU path if you need it. NEBULA on
-`MetaCells` stays CPU-only for now too.
+REML on the device isn't there yet; use the CPU path if you need it. There is no
+`MetaCells` method for NEBULA, on the CPU or the GPU.

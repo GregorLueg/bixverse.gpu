@@ -48,15 +48,20 @@ clustering methods, IVF index construction, Harmony soft assignments. It's a
 natural GPU workload because every iteration is dominated by a distance
 kernel and a reduction.
 
-`k_means_cluster_gpu()` is Lloyd's on the GPU. Knobs in
+`k_means_cluster_gpu()` runs k-means on the GPU. Knobs in
 `params_kmeans_gpu()`:
 
+- `k_means_algorithm`: `"emeans"` (the default, Bessa et al., 2026) runs
+  mini-batch EMA updates for `e_means_epochs` passes and ignores `k_means_iter`
+  and `fixed`. `"lloyd"` is Lloyd's algorithm. This vignette uses `"lloyd"` to
+  compare like with like.
 - `k_means_init`: two variants exist on the GPU path, `"random"` (fast random
   selection) and `"parallel"` (also accepted as `"plusplus"`; this is
   k-means||, the parallel version of k-means++). `NULL` picks `"random"` when
   `n_centroids > 200`, `"parallel"` otherwise.
 - `metric`: `"euclidean"` or `"cosine"`.
-- `fixed`: run for a fixed number of iterations, skip the convergence check.
+- `fixed`: Lloyd's only. Run for a fixed number of iterations, skip the
+  convergence check.
 - `quantise`: hold the data buffer at fp16 on the GPU. Centroids and
   accumulators stay at fp32. Halves the data-buffer memory and boosts
   bandwidth on the assignment kernels. Needs `shader-f16` on the wgpu
@@ -118,6 +123,7 @@ km_gpu <- k_means_cluster_gpu(
   data = cluster_data$data,
   k = 100L,
   kmeans_params = params_kmeans_gpu(
+    k_means_algorithm = "lloyd",
     k_means_iter = 100L,
     k_means_init = "random",
     metric = "euclidean",
@@ -151,6 +157,7 @@ km_gpu_q <- k_means_cluster_gpu(
   data = cluster_data$data,
   k = 100L,
   kmeans_params = params_kmeans_gpu(
+    k_means_algorithm = "lloyd",
     k_means_iter = 100L,
     k_means_init = "random",
     metric = "euclidean",

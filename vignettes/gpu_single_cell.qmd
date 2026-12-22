@@ -17,7 +17,7 @@ author: "Gregor Lueg"
 
 This vignette walks through a GPU-accelerated single cell workflow on the
 two-batch PBMC data set (pbmc3k + pbmc4k) used in the
-[batch correction vignette](https://gregorlueg.github.io/bixverse/articles/single_cell_batch_correction.html).
+[batch correction vignette](https://bixverse.github.io/bixverse/articles/single_cell_batch_corrections.html).
 The point is to demonstrate how `bixverse.gpu` can drop into the heavier steps
 of a standard pipeline: PCA, batch correction (Harmony v2, fastMNN, BBKNN), and
 the kNN search.
@@ -25,7 +25,7 @@ Two batches give us a natural reason to run all three in sequence: PCA
 generates the embedding, Harmony corrects it, and the kNN methods build the
 neighbour graph for downstream clustering. If none of this single cell stuff
 makes sense in the `bixverse` framework, please read
-[this](https://gregorlueg.github.io/bixverse/articles/thinking_single_cell.html)
+[this](https://bixverse.github.io/bixverse/articles/thinking_single_cell.html)
 first.
 
 The core idea behind `bixverse.gpu` is hardware-agnostic GPU code, hence the
@@ -49,11 +49,11 @@ outweigh the speedup, but the larger the data, the more these methods pay off
   bit-identical. GPU floating point reduction ordering adds small
   further deviations.
 - **GPU kNN** via `find_neighbours_gpu_sc()`: **exhaustive** (exact brute
-  force), **IVF** (inverted file index, approximate) and **nndescent**, which
-  prunes an NNDescent graph into a CAGRA index and supports either direct kNN
-  extraction or beam search.
+  force), **IVF** (inverted file index), **NN-descent** (the graph itself),
+  **CAGRA** (that graph pruned and beam searched) and **PiPNN** (graph built on
+  the CPU, beam searched on the GPU). All but the first are approximate.
 - **GPU fast clustering** via `fast_cluster_gpu_sc()`: k-means coarsening on the
-  GPU, then centroid kNN, optional sNN and Louvain over a resolution grid on the
+  GPU, then a centroid graph and Louvain or Leiden over a resolution grid on the
   CPU. Only stage one is on the device, so the payoff scales with cell count.
 - **GPU BBKNN** via `bbknn_gpu_sc()`: batch-balanced kNN, one index per batch
   queried by every cell on the device. Corrects the graph rather than the
@@ -61,6 +61,11 @@ outweigh the speedup, but the larger the data, the more these methods pay off
 - **GPU fastMNN** via `fast_mnn_gpu_sc()`: mutual nearest neighbour correction
   with the neighbour searches on the device. Unlike the CPU version it does not
   recompute the PCA; it corrects the one already in the object.
+
+`find_neighbours_gpu_sc()`, `find_clusters_gpu_sc()` and the
+`umap_gpu_sc()`, `densmap_gpu_sc()`, `tsne_gpu_sc()` and `phate_gpu_sc()`
+embeddings accept `SingleCells`, `SingleCellsSubset` and `MetaCells`.
+`harmony_gpu_sc()` also accepts `SingleCellsSubset`.
 
 ```{r}
 #| label: setup
@@ -311,7 +316,7 @@ structure to begin with. Which is a convenient segue.
 
 ## GPU-accelerated kNN
 
-Four methods, each with different speed/precision trade-offs. Below we run
+Five methods, each with different speed/precision trade-offs. Below we run
 them against the GPU Harmony embedding to show the API. In practice, pick
 one based on data size and how exact you need the neighbours to be.
 
@@ -372,19 +377,36 @@ sc_object <- find_neighbours_gpu_sc(
 )
 ```
 
+### PiPNN
+
+`knn_method = "pipnn"` builds a PiPNN graph on the CPU and beam searches it on
+the GPU. `pipnn_r` in `params_nn_gpu()` sets the maximum out-degree of the graph
+(`NULL` gives 32) and the `beam_*` knobs apply as for CAGRA.
+
+```{r}
+#| label: gpu pipnn
+sc_object <- find_neighbours_gpu_sc(
+  object = sc_object,
+  embd_to_use = "harmony_gpu",
+  knn_method = "pipnn",
+  .verbose = TRUE
+)
+```
+
 From here downstream methods, clustering, UMAP/tSNE, marker detection,
 work without modification, exactly as after a `find_neighbours_sc()` call.
 
 ## GPU-accelerated fast clustering
 
 Clustering every cell directly gets painful fast. `fast_cluster_gpu_sc()`
-coarsens instead: k-means over the embedding, a kNN (optionally sNN) graph on
-the centroids, Louvain over a set of resolutions on that much smaller graph,
+coarsens instead: k-means over the embedding, a graph over the centroids (kNN
+based, or cell-mediated), Louvain or Leiden over a set of resolutions on that
+much smaller graph,
 then the memberships projected back down to the cells. Only the k-means runs on
 the device, so the win tracks how much of the run k-means owns. On a few
 thousand PBMCs that share is small; on millions of cells it is most of it.
 
-`grid_search = TRUE` repeats the Louvain step across several seeds per
+`n_seeds > 1` repeats the community detection across several seeds per
 resolution and hands back stability numbers, which is how you pick a resolution
 without eyeballing a UMAP.
 
@@ -395,7 +417,6 @@ fast_cluster_res <- fast_cluster_gpu_sc(
   embd_to_use = "harmony_gpu",
   resolutions = c(2, 1.5, 1, 0.5),
   return_kmeans = TRUE,
-  grid_search = TRUE,
   n_seeds = 25L
 )
 
@@ -555,6 +576,38 @@ embedding_plot_sc(
   labs(
     title = "GPU Harmony v2 + GPU CAGRA kNN + GPU UMAP",
     colour = "Batch:"
+  )
+```
+
+### densMAP on the GPU Harmony embedding
+
+`densmap_gpu_sc()` is UMAP with a density-preserving term, so spread-out and
+tight populations stay that way. It reuses the cached kNN and writes a
+`"densmap"` embedding by default.
+
+```{r}
+#| label: densmap gpu harmony
+sc_object <- densmap_gpu_sc(
+  object = sc_object,
+  embd_to_use = "harmony_gpu",
+  slot_name = "densmap_harm_gpu"
+)
+```
+
+```{r}
+#| label: densmap plot
+#| fig-width: 7
+#| fig-height: 5
+embedding_plot_sc(
+  sc_object,
+  embedding = "densmap_harm_gpu",
+  colour_by = "res_1",
+  label_by = "res_1",
+  discrete = TRUE
+) +
+  labs(
+    title = "GPU Harmony v2 + GPU densMAP",
+    colour = "Fast cluster:"
   )
 ```
 
@@ -790,7 +843,7 @@ not, though they land in the same place.
 ## Conclusions
 
 The full GPU path (PCA, Harmony v2, fastMNN, BBKNN, kNN, fast clustering,
-UMAP with GPU Adam optimiser, t-SNE with GPU kNN) plugs into the existing
+UMAP with GPU Adam optimiser, densMAP, t-SNE with GPU kNN) plugs into the existing
 `SingleCells` workflow without any glue code. The downstream object behaves
 identically to whatever you would get from the CPU equivalents.
 

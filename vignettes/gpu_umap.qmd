@@ -18,15 +18,16 @@ author:
 
 `bixverse.gpu` provides a GPU-accelerated [UMAP](https://arxiv.org/abs/1802.03426)
 via `umap_gpu()`. The surface mirrors the CPU version in
-[manifoldsR](https://gregorlueg.github.io/manifoldsR/articles/umap.html), so
+[manifoldsR](https://bixverse.github.io/manifoldsR/articles/umap.html), so
 if you've used that, you already know how to drive this. Kernels run on
 [cubecl with the wgpu backend](https://github.com/tracel-ai/cubecl), so any
 compatible GPU works (including Apple Silicon).
 
 Current split of work:
 
-- **kNN graph construction**: GPU. Three backends (`"nndescent"`, `"ivf"`,
-  `"exhaustive"`), all GPU-accelerated.
+- **kNN graph construction**: GPU. Four backends (`"nndescent"`, `"ivf"`,
+  `"exhaustive"`, `"pipnn"`). PiPNN builds its graph on the CPU and searches it
+  on the GPU.
 - **Fuzzy simplicial set + init** (spectral, PCA, or random): CPU. Porting
   these to GPU is on the roadmap.
 - **Embedding optimisation**: GPU. Adam on device (`optimiser = "adam_gpu"`)
@@ -56,7 +57,7 @@ decent, but older machine.
 
 ## Generating data
 
-Focus is on the case UMAP handles well: clustered data. 25k points across
+Focus is on the case UMAP handles well: clustered data. 50k points across
 25 clusters in 32D. Small enough to run fast, big enough that the GPU
 optimiser has something to chew on.
 
@@ -105,7 +106,7 @@ Clusters separate cleanly.
 
 ## Choosing a kNN backend
 
-Three GPU backends via `knn_method`:
+Four GPU backends via `knn_method`:
 
 - **`"nndescent"`**: the NN-descent kNN graph itself, no index and no
   search. Solid default.
@@ -113,6 +114,8 @@ Three GPU backends via `knn_method`:
   where an approximate answer is fine.
 - **`"exhaustive"`**: exact brute force. Small data or ground-truth checks.
   Quadratic in N, gets painful fast.
+- **`"pipnn"`**: a PiPNN graph, built on the CPU and beam searched on the GPU.
+  `pipnn_r` sets its maximum out-degree and the `beam_*` knobs apply too.
 
 Tuning knobs live in `params_nn_gpu()`, defaults are fine for most cases.
 
@@ -165,16 +168,45 @@ ggplot(plot_df_ex, aes(x = UMAP1, y = UMAP2)) +
   ggtitle("umap_gpu, exhaustive kNN")
 ```
 
-Structurally the three embeddings agree. Differences you see are within
+### PiPNN backend
+
+```{r}
+#| label: umap pipnn
+umap_pipnn <- umap_gpu(
+  data = cluster_data$data,
+  k = 15L,
+  knn_method = "pipnn",
+  umap_params = params_umap_gpu(),
+  seed = 42L,
+  .verbose = FALSE
+)
+
+plot_df_pipnn <- as.data.table(umap_pipnn) |>
+  setnames(c("UMAP1", "UMAP2"))
+plot_df_pipnn[, cluster := as.factor(cluster_data$membership)]
+
+ggplot(plot_df_pipnn, aes(x = UMAP1, y = UMAP2)) +
+  geom_point(aes(colour = cluster), size = 0.5, alpha = 0.5) +
+  theme_bw() +
+  theme(legend.position = "none") +
+  ggtitle("umap_gpu, PiPNN kNN")
+```
+
+Structurally the embeddings agree. Differences you see are within
 the noise of UMAP's non-deterministic optimisation. The approximate methods
 are indistinguishable from exact for downstream analysis.
 
 ## Choosing an optimiser
 
-Five optimisers via `params_umap_gpu(optimiser = ...)`:
+Ten optimisers via `params_umap_gpu(optimiser = ...)`:
 
 - **`"adam_gpu"`**: GPU Adam, full optimisation on device with parallel
   gradient collection. Default, usually fastest.
+- **`"ibumap_gpu"`**: replaces negative sampling with a repulsive field on an
+  FFT grid. 2D only. `"ibumap"` is the CPU version, `"ibumap_moments"` (CPU)
+  uses the form of the field from the ibUMAP paper.
+- **`"adam_v06_gpu"`** / **`"adam_v06"`**: the Adam of umap-learn 0.6, meant to
+  pair with `init = "recursive"`.
 - **`"adam_parallel"`**: CPU parallel Adam (the fast `manifoldsR` default).
   Handy if you want to keep the optimiser on CPU while still using the GPU
   kNN backend.
@@ -186,8 +218,34 @@ Five optimisers via `params_umap_gpu(optimiser = ...)`:
 - **`"sgd_parallel"`**: the same SGD, lock-free (Hogwild!) over all threads.
   Not reproducible run to run with more than one thread.
 
-With `n_epochs = NULL` the SGD optimisers drop to 200 epochs above 10k samples,
-as in umap-learn; the Adam optimisers always get 500.
+With `n_epochs = NULL` every optimiser gets 500 epochs up to 10,000 samples and
+200 above.
+
+With `backend = "mlx"` the kNN search and all `_gpu` optimisers run on MLX.
+
+### ibUMAP optimiser
+
+```{r}
+#| label: umap ibumap
+umap_ib <- umap_gpu(
+  data = cluster_data$data,
+  k = 15L,
+  min_dist = 0.5,
+  umap_params = params_umap_gpu(optimiser = "ibumap_gpu"),
+  seed = 42L,
+  .verbose = FALSE
+)
+
+plot_df_ib <- as.data.table(umap_ib) |>
+  setnames(c("UMAP1", "UMAP2"))
+plot_df_ib[, cluster := as.factor(cluster_data$membership)]
+
+ggplot(plot_df_ib, aes(x = UMAP1, y = UMAP2)) +
+  geom_point(aes(colour = cluster), size = 0.5, alpha = 0.5) +
+  theme_bw() +
+  theme(legend.position = "none") +
+  ggtitle("umap_gpu, ibumap_gpu optimiser")
+```
 
 ### SGD optimiser
 
@@ -301,6 +359,38 @@ ggplot(plot_df_wide, aes(x = UMAP1, y = UMAP2)) +
   theme_bw() +
   theme(legend.position = "none") +
   ggtitle("umap_gpu, min_dist = 1.0")
+```
+
+## densMAP
+
+UMAP throws local density away. densMAP
+([Narayan et al., 2021](https://www.nature.com/articles/s41587-020-00801-7))
+adds a term that keeps it: tight populations stay tight, diffuse ones stay
+diffuse. `densmap_gpu()` takes the same arguments as `umap_gpu()` plus
+`dens_params` from `manifoldsR::params_densmap()` (`lambda = 2.0`,
+`frac = 0.3`, `var_shift = 0.1`). `lambda = 0` gives plain UMAP. The
+`adam_v06` and `ibumap` optimisers, GPU variants included, are not available
+here.
+
+```{r}
+#| label: densmap
+densmap_res <- densmap_gpu(
+  data = cluster_data$data,
+  k = 15L,
+  dens_params = params_densmap(),
+  seed = 42L,
+  .verbose = FALSE
+)
+
+plot_df_dens <- as.data.table(densmap_res) |>
+  setnames(c("densMAP1", "densMAP2"))
+plot_df_dens[, cluster := as.factor(cluster_data$membership)]
+
+ggplot(plot_df_dens, aes(x = densMAP1, y = densMAP2)) +
+  geom_point(aes(colour = cluster), size = 0.5, alpha = 0.5) +
+  theme_bw() +
+  theme(legend.position = "none") +
+  ggtitle("densmap_gpu")
 ```
 
 ## When does the GPU version pay off?

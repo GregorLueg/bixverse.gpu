@@ -924,8 +924,8 @@ fn rs_nmf_k_sweep_sc_gpu(
 /// data is pre-filtered for the cells/genes you wish to include. Indices in the
 /// sparse data need to be 0-indexed.
 ///
-/// @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-/// `ncol` and `cs_type`.
+/// @param sparse_data A named list with the meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param k Integer. Number of latent factors to return. At most 128, the GPU
 /// solver's rank cap.
 /// @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
@@ -980,8 +980,8 @@ fn rs_nmf_single_mc_gpu(
 /// data is pre-filtered for the cells/genes you wish to include. Indices in the
 /// sparse data need to be 0-indexed.
 ///
-/// @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-/// `ncol` and `cs_type`.
+/// @param sparse_data A named list with the meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param k Integer. Number of latent factors per run. At most 128, the GPU
 /// solver's rank cap.
 /// @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
@@ -1041,8 +1041,8 @@ fn rs_nmf_multi_mc_gpu(
 /// sparse data is pre-filtered for the cells/genes you wish to include. Indices
 /// in the sparse data need to be 0-indexed.
 ///
-/// @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-/// `ncol` and `cs_type`.
+/// @param sparse_data A named list with the meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param k Integer. Number of latent factors. Must be at least 2 and at most
 /// 128, the GPU solver's rank cap.
 /// @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.
@@ -1111,8 +1111,8 @@ fn rs_nmf_consensus_mc_gpu(
 /// only, no factors. The matrix is uploaded once and serves every one of the
 /// `length(k_range) * n_runs` solves, which is where the GPU path pays off.
 ///
-/// @param sparse_data A named list with `data`, `indptr`, `indices`, `nrow`,
-/// `ncol` and `cs_type`.
+/// @param sparse_data A named list with the meta cell counts, see
+/// [bixverse::mc_counts_to_list()].
 /// @param k_range Integer vector. Ranks to evaluate, every entry at least 2 and
 /// at most 128, the GPU solver's rank cap.
 /// @param preprocessing String. One of `c("none", "sd", "sqrt_sd")`.

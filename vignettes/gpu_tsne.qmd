@@ -23,13 +23,14 @@ last.
 
 If you want the algorithm background (perplexity, exaggeration schedules,
 BH vs FFT, when to reach for t-SNE over UMAP), read the
-[manifoldsR t-SNE vignette](https://gregorlueg.github.io/manifoldsR/articles/tsne.html).
+[manifoldsR t-SNE vignette](https://bixverse.github.io/manifoldsR/articles/tsne.html).
 This vignette only covers what's different here.
 
 Current split of work:
 
-- **kNN graph construction**: GPU. Three backends (`"nndescent"`, `"ivf"`,
-  `"exhaustive"`).
+- **kNN graph construction**: GPU. Four backends (`"nndescent"`, `"ivf"`,
+  `"exhaustive"`, `"pipnn"`). PiPNN builds its graph on the CPU and searches it
+  on the GPU.
 - **Affinities**: CPU.
 - **Gradient descent**: GPU with `"fft_3k_gpu"` (the default). CPU with
   `"bh"`, `"bh_qd"`, `"fft"` or `"fft_3k"`, the same Rust code as
@@ -96,7 +97,7 @@ Clusters separate cleanly, as expected from t-SNE.
 
 ## Choosing a kNN backend
 
-Three GPU backends via `knn_method`:
+Four GPU backends via `knn_method`:
 
 - **`"exhaustive"`**: exact brute force. Small data or ground-truth checks.
   Quadratic in N.
@@ -105,6 +106,8 @@ Three GPU backends via `knn_method`:
   data.
 - **`"nndescent"`**: the NN-descent kNN graph itself, no index and no
   search. Loses ground at the high `k` t-SNE asks for.
+- **`"pipnn"`**: a PiPNN graph, built on the CPU and beam searched on the GPU.
+  `pipnn_r` sets its maximum out-degree.
 
 Tuning knobs live in `params_nn_gpu()`, defaults are fine for most cases.
 The knobs are identical to the ones described in the UMAP vignette.
@@ -297,6 +300,6 @@ ground-truth checks or small data. Due to usually higher k needed for tSNE, the
 
 Same mental model as CPU t-SNE, same knobs, same caveats (t-SNE is a
 visualisation tool, cluster sizes and inter-cluster distances are not
-meaningful, see the [manifoldsR vignette](https://gregorlueg.github.io/manifoldsR/articles/tsne.html)
+meaningful, see the [manifoldsR vignette](https://bixverse.github.io/manifoldsR/articles/tsne.html)
 for the details). With `"fft_3k_gpu"` the optimisation runs on the device;
 the affinities are still computed on the CPU.

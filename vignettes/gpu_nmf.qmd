@@ -45,7 +45,7 @@ not a silent fallback.
 
 The params, the result classes and everything downstream are identical to the
 CPU versions. If you have not seen those, read the
-[bixverse bag-of-genes vignette](https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html)
+[bixverse bag-of-genes vignette](https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html)
 first.
 
 ```{r}

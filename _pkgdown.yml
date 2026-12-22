@@ -99,9 +99,9 @@ reference:
       - params_knn_gpu_defaults
   - title: GPU-accelerated UMAP
     desc:
-      GPU-accelerated UMAP with pluggable kNN backends (IVF, NN-descent,
-      exhaustive) and CPU/GPU optimisers. Also a version for the single cells
-      analysis suite in bixverse.
+      GPU-accelerated UMAP and densMAP with pluggable kNN backends (IVF,
+      NN-descent, exhaustive, PiPNN) and CPU/GPU optimisers, ibUMAP included.
+      Also versions for the single cells analysis suite in bixverse.
     contents:
       - umap_gpu
       - umap_gpu_sc
@@ -111,7 +111,8 @@ reference:
       - params_nn_gpu
   - title: GPU-accelerated t-SNE
     desc:
-      t-SNE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive).
+      t-SNE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive,
+      PiPNN).
       Optimiser runs on the GPU by default (three-kernel FFT, `"fft_3k_gpu"`)
       or on the CPU via manifoldsR (BH, FFT, three-kernel FFT). Also a version
       for the single cells analysis suite in bixverse.
@@ -121,8 +122,8 @@ reference:
       - params_tsne_gpu
   - title: GPU-accelerated PHATE
     desc:
-      PHATE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive) and
-      spectral landmark selection on the GPU. Diffusion and MDS run on the CPU.
+      PHATE with GPU-accelerated kNN backends (IVF, NN-descent, exhaustive,
+      PiPNN) and spectral landmark selection on the GPU. Diffusion and MDS run on the CPU.
       Also a version for the single cells analysis suite in bixverse.
     contents:
       - phate_gpu
@@ -161,6 +162,8 @@ reference:
       useful for your own package? Use with care and read the documentation!
     contents:
       - rs_bbknn_gpu
+      - rs_sc_bonsai_gpu
+      - rs_mc_bonsai_gpu
       - rs_fast_mnn_gpu
       - rs_cor_gpu
       - rs_cov_gpu

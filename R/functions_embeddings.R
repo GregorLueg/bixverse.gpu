@@ -752,7 +752,7 @@ phate_gpu <- function(
 #' `"kmknn"`, `"hnsw"`, `"annoy"`, `"nndescent"`, `"balltree"`, or
 #' `"exhaustive"`. Defaults to `"kmknn"`.
 #' @param nn_params Named list. Nearest neighbour parameters, see
-#' [params_nn()].
+#' [manifoldsR::params_nn()].
 #' @param parametric_umap_params Named list. Parametric UMAP parameters, see
 #' [params_parametric_umap()].
 #' @param use_gpu Boolean. Shall the neural net be trained on GPU via the
@@ -859,7 +859,7 @@ parametric_umap <- function(
 #' Save a parametric UMAP as a qs2 file
 #'
 #' @param model `ParametricUmapModel` you want to save.
-#' @param path String. The path to the file. Needs to end with `".qs"` file
+#' @param path String. The path to the file. Use a `".qs2"` file
 #' extension.
 #'
 #' @returns Saves the file to the provided path.

@@ -7,12 +7,13 @@ r-universe gives a pre-built binary, no Rust toolchain and no compile:
 ```r
 install.packages(
   "bixverse.gpu",
-  repos = c("https://gregorlueg.r-universe.dev", "https://cloud.r-project.org")
+  repos = c("https://bixverse.r-universe.dev", "https://cloud.r-project.org")
 )
 ```
 
-`bixverse` and `manifoldsR` are hard dependencies and resolve from the same
-r-universe repo. Keep it in the repos list, otherwise they will not be found.
+`bixverse` (>= 0.11.0) and `manifoldsR` (>= 0.8.0) are hard dependencies.
+`bixverse` resolves from the same r-universe repo, `manifoldsR` installs from
+CRAN. Keep both in the repos list.
 
 ### From source
 
@@ -24,8 +25,8 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 ```r
 install.packages("rextendr")
-options(repos = c("https://gregorlueg.r-universe.dev", getOption("repos")))
-devtools::install_github("https://github.com/GregorLueg/bixverse.gpu")
+options(repos = c("https://bixverse.r-universe.dev", getOption("repos")))
+devtools::install_github("https://github.com/bixverse/bixverse.gpu")
 ```
 
 The first source build compiles the whole Rust dependency tree (burn, cubecl,

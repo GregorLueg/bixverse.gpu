@@ -9,7 +9,8 @@
 
 #' Pull an embedding out of a single cell object for a GPU kNN search
 #'
-#' @param object `SingleCells` (or `SingleCellsMultiModal`) class.
+#' @param object `SingleCells`, `SingleCellsSubset`, `MetaCells` or
+#' `SingleCellsMultiModal` class.
 #' @param embd_to_use String. The embedding to use.
 #' @param cells_to_use Optional string vector. Cell names to include.
 #' @param no_embd_to_use Optional integer. Number of dimensions to keep.
@@ -778,7 +779,8 @@ S7::method(find_clusters_gpu_sc, bixverse:::ScOrMc) <- function(
 #' GPU. The centroid graph and the community detection stay on the CPU, so the
 #' speedup tracks how much of the run k-means owns. That share grows with the
 #' cell count and with `n_centroids`. There is no `km_type` argument: the GPU
-#' k-means is full-batch Lloyd's and has no mini-batch path.
+#' k-means is e-means (mini-batch EMA updates, the default) or full-batch
+#' Lloyd's, see `k_means_algorithm` in [params_sc_fast_cluster_gpu()].
 #'
 #' @param object `SingleCells` or `SingleCellsSubset` class from `bixverse`.
 #' @param embd_to_use String. Embedding name. Defaults to `"pca"`.

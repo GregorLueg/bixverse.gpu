@@ -20,7 +20,7 @@ author:
 
 The [parametric UMAP](https://arxiv.org/abs/2009.12981) is an extension of the 
 [UMAP](https://arxiv.org/abs/1802.03426) algorithm. Rust-based implementations
-with interface to R are available in [manifoldsR](https://gregorlueg.github.io/manifoldsR/articles/umap.html) for standard UMAP. This version here is the parametric
+with interface to R are available in [manifoldsR](https://bixverse.github.io/manifoldsR/articles/umap.html) for standard UMAP. This version here is the parametric
 UMAP and we will go into more detail what is different here compared to the
 "normal" version below.
 

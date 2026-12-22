@@ -1,6 +1,6 @@
 ---
 name: bixverse-gpu
-description: How to USE the bixverse.gpu R package, the GPU (WGPU, any vendor, no CUDA) companion to bixverse and manifoldsR. Covers GPU PCA (exact Lanczos or randomised), Harmony v2, fastMNN, kNN (exhaustive, IVF, NN-descent, CAGRA), fast clustering, Leiden/Louvain, BBKNN, Bonsai, Scrublet, SEACells, SCENIC, NMF and NEBULA on SingleCells / SingleCellsSubset / MetaCells objects, plus GPU UMAP, t-SNE, PHATE, parametric UMAP, k-means and correlations on plain matrices. Use this whenever a task involves bixverse.gpu or any of its functions (calculate_pca_gpu_sc, harmony_gpu_sc, fast_mnn_gpu_sc, find_clusters_gpu_sc, bonsai_gpu_sc, find_neighbours_gpu_sc, umap_gpu, tsne_gpu, phate_gpu, parametric_umap, scrublet_gpu_sc, scenic_grn_sc_gpu, generate_seacells_gpu_sc, nebula_gpu_sc, *_nmf_gpu_sc, k_means_cluster_gpu, rs_cor_gpu, params_*_gpu), or when a user wants to speed up a bixverse single cell workflow or a manifoldsR embedding on a GPU. Apply even when the package is not named but the user is running large single cell data through bixverse and asks about GPU acceleration.
+description: How to USE the bixverse.gpu R package, the GPU (WGPU, any vendor, no CUDA) companion to bixverse and manifoldsR. Covers GPU PCA (exact Lanczos or randomised), Harmony v2, fastMNN, kNN (exhaustive, IVF, NN-descent, CAGRA, PiPNN), fast clustering, Leiden/Louvain, BBKNN, Bonsai, Scrublet, SEACells, SCENIC, NMF and NEBULA on SingleCells / SingleCellsSubset / MetaCells objects, plus GPU UMAP, densMAP, t-SNE, PHATE, parametric UMAP, k-means and correlations on plain matrices. Use this whenever a task involves bixverse.gpu or any of its functions (calculate_pca_gpu_sc, harmony_gpu_sc, fast_mnn_gpu_sc, find_clusters_gpu_sc, bonsai_gpu_sc, find_neighbours_gpu_sc, umap_gpu, densmap_gpu, densmap_gpu_sc, tsne_gpu, phate_gpu, parametric_umap, scrublet_gpu_sc, scenic_grn_sc_gpu, generate_seacells_gpu_sc, nebula_gpu_sc, *_nmf_gpu_sc, k_means_cluster_gpu, rs_cor_gpu, params_*_gpu), or when a user wants to speed up a bixverse single cell workflow or a manifoldsR embedding on a GPU. Apply even when the package is not named but the user is running large single cell data through bixverse and asks about GPU acceleration.
 ---
 
 # Using bixverse.gpu
@@ -43,9 +43,9 @@ the two by downstream metrics, never by a diff.
 | Task | Read |
 |---|---|
 | Installing, drivers, Windows, MLX on Apple Silicon | `references/install.md` |
-| Single cell: PCA, Harmony v2, fastMNN, kNN, fast clustering, Leiden, BBKNN, UMAP / t-SNE / PHATE on the object | `references/single-cell.md` |
+| Single cell: PCA, Harmony v2, fastMNN, kNN, fast clustering, Leiden, BBKNN, UMAP / densMAP / t-SNE / PHATE on the object | `references/single-cell.md` |
 | Single cell: Scrublet, SEACells, Bonsai, SCENIC, NMF, NEBULA | `references/single-cell.md` |
-| Plain matrices: `umap_gpu()`, `tsne_gpu()`, `phate_gpu()`, parametric UMAP, kNN graphs, k-means, correlation / covariance | `references/matrix-methods.md` |
+| Plain matrices: `umap_gpu()`, `densmap_gpu()`, `tsne_gpu()`, `phate_gpu()`, parametric UMAP, kNN graphs, k-means, correlation / covariance | `references/matrix-methods.md` |
 | Does function X exist? What's it called? | `references/api-index.md` |
 
 For anything about the bixverse side (loading, QC, HVG, clustering, markers,
@@ -85,7 +85,7 @@ obj <- find_neighbours_gpu_sc(obj, knn_method = "exhaustive", k = 15L)
 obj <- find_clusters_sc(obj, res = 1, name = "clusters")
 obj <- umap_gpu_sc(obj, use_knn = TRUE)
 
-obj  # PCA, kNN, sNN and a "umap" embedding should all show up
+obj  # PCA, kNN, the neighbour graph and a "umap" embedding should all show up
 
 unlink(dir_sc, recursive = TRUE, force = TRUE)
 ```
@@ -93,9 +93,9 @@ unlink(dir_sc, recursive = TRUE, force = TRUE)
 ## Traps that bite everywhere
 
 - **Two kNN vocabularies.** `params_nn_gpu()` (used by `find_neighbours_gpu_sc()`,
-  `umap_gpu()`, `tsne_gpu()`, `phate_gpu()`, `generate_knn_graph_gpu()`) takes
-  `dist_metric`,
-  `n_list`, `n_probes`, `n_tree`, `node_degree_final`. The `knn = list(...)`
+  `umap_gpu()`, `densmap_gpu()`, `tsne_gpu()`, `phate_gpu()`,
+  `generate_knn_graph_gpu()`) takes `dist_metric`, `n_list`, `n_probes`,
+  `n_tree`, `node_degree_final`, `pipnn_r`, `beam_width`. The `knn = list(...)`
   blocks inside `params_scrublet_gpu()`, `params_sc_bbknn_gpu()` and
   `params_sc_fast_cluster_gpu()` are validated against
   `params_knn_gpu_defaults()`, which says `ann_dist`, `n_probe`, `graph_k`.
@@ -112,10 +112,13 @@ unlink(dir_sc, recursive = TRUE, force = TRUE)
   beam searches a CAGRA graph anyway.
 - **A missing prerequisite warns and returns the object unchanged**, same as in
   bixverse. `calculate_pca_gpu_sc()` without HVGs, or `harmony_gpu_sc()`
-  without a PCA, does nothing but warn. Print the object after each step.
+  without a PCA, does nothing but warn. Print the object after each step. The
+  embedding functions (`umap_gpu_sc()` and friends) error instead, as do stale
+  artefacts.
 - **Not everything has a GPU path.** GRNBoost2 SCENIC is rejected outright
   (use `bixverse::scenic_grn_sc()`). NEBULA has no REML and no `MetaCells`
-  method. NMF errors above rank 128. FFT t-SNE does not exist on Windows. All
+  method. NMF errors above rank 128. ibUMAP is 2D only, and densMAP rejects the
+  `adam_v06` and `ibumap` optimisers. All
   of these error clearly; none of them fall back.
 - **`calculate_pca_gpu_sc()` is exact by default.** `params_sc_pca()` defaults
   to `svd_solver = "auto"`, which the GPU runs as block Lanczos. Ask for

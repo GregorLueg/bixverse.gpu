@@ -34,7 +34,7 @@ quadratic. At 5k cells the setup cost dominates and you will not see much. At
 100k it gets painful on the CPU and the GPU starts to matter.
 
 If you have not seen the CPU version, read the
-[bixverse doublet detection vignette](https://gregorlueg.github.io/bixverse/articles/doublet_detection.html)
+[bixverse doublet detection vignette](https://bixverse.github.io/bixverse/articles/doublet_detection.html)
 first. The result class and everything downstream of it are identical here.
 
 ```{r}
@@ -145,7 +145,8 @@ choice, and `params_scrublet_gpu()` exposes it through `knn_backend`.
 `"gpu"` with `knn_method = "exhaustive"` is the default. It is exact, has no
 tuning knobs, and is the right answer here. `"ivf"` is approximate and was the
 quickest of the three in our sweep. `"nndescent"` is also on offer and you
-should mostly ignore it, for reasons below. Recall loss matters more here than
+should mostly ignore it, for reasons below. `"cagra"` and `"pipnn"` are
+accepted too, neither was part of the sweep below. Recall loss matters more here than
 it does elsewhere, because the doublet score is a neighbour count: drop
 neighbours and you bias every score downwards.
 
@@ -196,7 +197,7 @@ params_cpu_knn <- params_scrublet_gpu(
 )
 ```
 
-`knn_backend = "cpu"` keeps the CPU indices (kmknn, HNSW, Annoy, NN-descent)
+`knn_backend = "cpu"` keeps the CPU indices (kmknn, HNSW, Annoy, NN-descent, PiPNN)
 while the SVD and the projection stay on the device. It costs a host round trip
 on a matrix that is `(1 + sim_doublet_ratio) * n_cells` rows tall, so it is
 there for reproducing a CPU run, not for speed.

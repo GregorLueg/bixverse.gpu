@@ -17,7 +17,7 @@ author: "Gregor Lueg"
 
 This vignette walks through the GPU-accelerated version of the SCENIC gene
 regulatory network inference in `bixverse`. If you have not read the
-[CPU SCENIC vignette](https://gregorlueg.github.io/bixverse/articles/bag_of_genes_single_cells.html)
+[CPU SCENIC vignette](https://bixverse.github.io/bixverse/articles/bag_of_genes_single_cells.html)
 first, do so. That vignette explains the biology and the CPU code path. This one 
 focuses on what the GPU version buys you and how the API differs.
 
@@ -231,8 +231,8 @@ full sparse target column vector into host RAM up front and dispatches wave by
 wave. Streaming reads targets in I/O chunks and dispatches per chunk, capping 
 peak host memory at roughly one chunk of sparse columns.
 
-Set `streaming = FALSE` to force the non-streaming path when host RAM isn't the 
-limiting factor:
+`streaming = TRUE` forces the streaming driver, `streaming = FALSE` the
+non-streaming one (when host RAM isn't the limiting factor):
 
 ```{r}
 #| label: gpu-scenic-streaming

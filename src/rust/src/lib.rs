@@ -320,11 +320,12 @@ pub(crate) fn parse_backend(backend: &str) -> extendr_api::Result<Backend> {
 ///
 /// @description
 /// `r lifecycle::badge("experimental")`
-/// Builds a kNN graph from an embedding matrix on the GPU. Four searches are
+/// Builds a kNN graph from an embedding matrix on the GPU. Five searches are
 /// available: an exact brute-force scan, an IVF index that probes a subset of
-/// Voronoi cells, the NN-descent kNN graph itself (no index, no search), and a
-/// CAGRA graph pruned from the NN-descent build and beam searched. Rows the
-/// descent left short are topped up with an exact search of only those rows.
+/// Voronoi cells, the NN-descent kNN graph itself (no index, no search), a
+/// CAGRA graph pruned from the NN-descent build and beam searched, and a PiPNN
+/// graph built on the CPU and beam searched on the GPU. Rows the descent left
+/// short are topped up with an exact search of only those rows.
 ///
 /// Euclidean distances come back as true L2, not squared.
 ///
@@ -623,7 +624,7 @@ fn rs_deserialise_parametric_umap(bytes: Vec<u8>) -> Result<Robj, extendr_api::E
 ///
 /// @returns A list with
 /// \itemize{
-///   \item centoids - The centroids matrix (centroids x features)
+///   \item centroids - The centroids matrix (centroids x features)
 ///   \item assignments - The cluster assignments of the data. (1-indexed.)
 /// }
 ///

@@ -22,13 +22,13 @@ branching, differentiation) rather than discrete clusters.
 
 If you want the algorithm background (alpha-decay kernel, diffusion time,
 potential distances, when PHATE is the wrong tool), read the
-[manifoldsR PHATE vignette](https://gregorlueg.github.io/manifoldsR/articles/phate.html).
+[manifoldsR PHATE vignette](https://bixverse.github.io/manifoldsR/articles/phate.html).
 This vignette only covers what's different here.
 
 Current split of work:
 
-- **kNN graph construction**: GPU. Three backends (`"ivf"`, `"exhaustive"`,
-  `"nndescent"`). The search runs `6 * k + 5` wide, 35 neighbours at the
+- **kNN graph construction**: GPU. Four backends (`"ivf"`, `"exhaustive"`,
+  `"nndescent"`, `"pipnn"`; PiPNN builds its graph on the CPU). The search runs `6 * k + 5` wide, 35 neighbours at the
   default `k = 5L`: neighbours past `k` stay in the kernel while their
   affinity clears `thresh`.
 - **Landmark selection**: GPU for the default `"spectral"` method (randomised
@@ -100,7 +100,7 @@ plot_phate(phate_default, "phate_gpu, default (IVF + spectral)")
 
 ## Choosing a kNN backend
 
-Same three GPU backends as for UMAP and t-SNE, and the same knobs in
+Same four GPU backends as for UMAP and t-SNE, and the same knobs in
 `params_nn_gpu()`:
 
 - **`"ivf"`**: inverted file index over Voronoi cells. The default, matching
@@ -109,6 +109,8 @@ Same three GPU backends as for UMAP and t-SNE, and the same knobs in
 - **`"nndescent"`**: the NN-descent graph itself, no index and no search.
   Check the timings below before reaching for it.
 - **`"exhaustive"`**: exact brute force. Small data or ground-truth checks.
+- **`"pipnn"`**: a PiPNN graph, built on the CPU and beam searched on the GPU.
+  `pipnn_r` sets its maximum out-degree.
 
 ```{r}
 #| label: phate nndescent
@@ -128,7 +130,7 @@ Same data, only the kNN backend changes.
 
 ```{r}
 #| label: phate knn timings
-timings <- rbindlist(lapply(c("nndescent", "ivf", "exhaustive"), \(method) {
+timings <- rbindlist(lapply(c("nndescent", "ivf", "exhaustive", "pipnn"), \(method) {
   secs <- system.time(
     phate_gpu(
       data = trajectory_data$data,
@@ -237,7 +239,7 @@ plot_phate(phate_mlx, "phate_gpu, MLX backend")
 
 Same knobs and same caveats as the CPU PHATE in manifoldsR (it is the wrong
 tool for discrete clusters, see the
-[manifoldsR vignette](https://gregorlueg.github.io/manifoldsR/articles/phate.html)).
+[manifoldsR vignette](https://bixverse.github.io/manifoldsR/articles/phate.html)).
 The GPU takes the kNN search and the spectral landmark selection; the
 diffusion and MDS are still CPU work. For single cell data, `phate_gpu_sc()`
 wraps all of this for `SingleCells`, see the

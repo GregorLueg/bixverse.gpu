@@ -7,16 +7,17 @@ those. The GPU functions slot into the same chain.
 | Step | CPU (bixverse) | GPU (bixverse.gpu) | Classes |
 |---|---|---|---|
 | PCA | `calculate_pca_sc()` | `calculate_pca_gpu_sc()` | `SingleCells` |
-| Harmony v2 | `harmony_sc()` | `harmony_gpu_sc()` | `SingleCells` |
+| Harmony v2 | `harmony_sc()` | `harmony_gpu_sc()` | `SingleCells`, `SingleCellsSubset` |
 | fastMNN | `fast_mnn_sc()` | `fast_mnn_gpu_sc()` | `SingleCells`, `SingleCellsSubset` |
-| kNN + sNN | `find_neighbours_sc()` | `find_neighbours_gpu_sc()` | `SingleCells` |
+| kNN + sNN | `find_neighbours_sc()` | `find_neighbours_gpu_sc()` | `SingleCells`, `SingleCellsSubset`, `MetaCells` |
 | kNN only | `generate_knn_sc()` | `generate_gpu_knn_sc()` | `SingleCells` |
 | Fast clustering | `fast_cluster_sc()` | `fast_cluster_gpu_sc()` | `SingleCells`, `SingleCellsSubset` |
-| Leiden / Louvain | `find_clusters_sc()` | `find_clusters_gpu_sc()` | `SingleCells`, `SingleCellsSubset` |
+| Leiden / Louvain | `find_clusters_sc()` | `find_clusters_gpu_sc()` | `SingleCells`, `SingleCellsSubset`, `MetaCells` |
 | BBKNN | `bbknn_sc()` | `bbknn_gpu_sc()` | `SingleCells`, `SingleCellsSubset` |
-| UMAP | `umap_sc()` | `umap_gpu_sc()` | `SingleCells` |
-| t-SNE | `tsne_sc()` | `tsne_gpu_sc()` | `SingleCells` |
-| PHATE | `phate_sc()` | `phate_gpu_sc()` | `SingleCells` |
+| UMAP | `umap_sc()` | `umap_gpu_sc()` | `SingleCells`, `SingleCellsSubset`, `MetaCells` |
+| densMAP | `densmap_sc()` | `densmap_gpu_sc()` | `SingleCells`, `SingleCellsSubset`, `MetaCells` |
+| t-SNE | `tsne_sc()` | `tsne_gpu_sc()` | `SingleCells`, `SingleCellsSubset`, `MetaCells` |
+| PHATE | `phate_sc()` | `phate_gpu_sc()` | `SingleCells`, `SingleCellsSubset`, `MetaCells` |
 | Scrublet | `scrublet_sc()` | `scrublet_gpu_sc()` | `SingleCells` |
 | SEACells | `generate_seacells_sc()` | `generate_seacells_gpu_sc()` | `SingleCells`, `SingleCellsSubset` |
 | Bonsai tree | `bonsai_sc()` | `bonsai_gpu_sc()` | `SingleCells`, `MetaCells` |
@@ -75,7 +76,8 @@ obj <- harmony_gpu_sc(
   updates. Batch metrics (kBET, ASW, LISI) land in the same place as CPU; the
   embedding is not identical.
 - `params_sc_harmony_v2_gpu()` carries the GPU k-means knobs too
-  (`k_means_iter`, `k_means_init`, `quantise`).
+  (`k_means_algorithm`, default `"emeans"`, `k_means_iter`, `k_means_init`,
+  `quantise`).
 
 ## kNN
 
@@ -83,15 +85,15 @@ obj <- harmony_gpu_sc(
 obj <- find_neighbours_gpu_sc(
   obj,
   embd_to_use = "harmony_gpu",
-  knn_method = "nndescent",    # or "cagra", "exhaustive", "ivf"
+  knn_method = "nndescent",    # or "cagra", "exhaustive", "ivf", "pipnn"
   nn_params = params_nn_gpu(),
   k = 15L,
-  snn_params = params_sc_neighbours()
+  graph_params = bixverse::params_knn_graph_defaults()
 )
 ```
 
-Builds the kNN on the device, then the sNN graph on the CPU from
-`bixverse::params_sc_neighbours()`. The object afterwards is identical in shape
+Builds the kNN on the device, then the neighbour graph on the CPU from
+`graph_params`. The object afterwards is identical in shape
 to one from `find_neighbours_sc()`, so `find_clusters_sc()`, markers and the
 rest run unchanged. `generate_gpu_knn_sc()` returns just the kNN.
 
@@ -108,6 +110,8 @@ Picking `knn_method`:
   there it builds and beam searches a CAGRA graph instead.
 - `"cagra"`: the same descent, pruned into a CAGRA graph, then beam search.
   Raise `node_degree_final` if it errors on short rows.
+- `"pipnn"`: a PiPNN graph built on the CPU, beam searched on the device.
+  `pipnn_r` and the `beam_*` knobs in `params_nn_gpu()`.
 
 The distance metric is `dist_metric` in `params_nn_gpu()`, `"euclidean"` or
 `"cosine"`.
@@ -119,19 +123,19 @@ fc <- fast_cluster_gpu_sc(
   obj,
   embd_to_use = "harmony_gpu",
   resolutions = c(2, 1, 0.5),
-  grid_search = TRUE,
-  no_seeds = 25L,
+  n_seeds = 25L,
   return_kmeans = TRUE
 )
 obj <- add_sc_new_obs(obj, obs_data = get_data(fc))
 ```
 
-k-means coarsening on the device, then centroid kNN, optional sNN and Louvain
+k-means coarsening on the device, then a centroid graph and Louvain or Leiden
 on the CPU. Returns a `SingleCellFastClusters` object, **not** the updated
 `SingleCells`, so push the memberships back yourself as above. Columns are
-`res_<value>`. With `grid_search = TRUE`, `fc$stats` has `mean_ari` (stability
+`res_<value>`. With `n_seeds > 1`, `fc$stats` has `mean_ari` (stability
 across seeds), `mean_conductance` (lower is better) and `mean_n_comms`, which is
-how you pick a resolution. No mini-batch k-means on the GPU path.
+how you pick a resolution. The k-means is e-means by default, see
+`params_sc_fast_cluster_gpu()`.
 
 ## BBKNN
 
@@ -194,18 +198,20 @@ igraph.
 search and layout stay on the CPU. Posteriors are f32, so a gene right at the
 signal-to-noise threshold can land on the other side. Returns a `BonsaiTree`.
 
-## UMAP, t-SNE and PHATE on the object
+## UMAP, densMAP, t-SNE and PHATE on the object
 
 ```r
 obj <- umap_gpu_sc(obj, embd_to_use = "harmony_gpu", slot_name = "umap_harm")
+obj <- densmap_gpu_sc(obj, embd_to_use = "harmony_gpu")
 obj <- tsne_gpu_sc(obj, embd_to_use = "harmony_gpu", perplexity = 30)
 obj <- phate_gpu_sc(obj, embd_to_use = "harmony_gpu")
 ```
 
-All write to `other_embeddings[[slot_name]]` (defaults `"umap"` / `"tsne"` /
-`"phate"`), readable by `bixverse.plots::embedding_plot_sc()`.
+All write to `other_embeddings[[slot_name]]` (defaults `"umap"` / `"densmap"` /
+`"tsne"` / `"phate"`), readable by `bixverse.plots::embedding_plot_sc()`.
 
-- `umap_gpu_sc(use_knn = TRUE)` is the **default** and reuses the stored kNN.
+- `umap_gpu_sc(use_knn = TRUE)` is the **default** and reuses the stored kNN,
+  same for `densmap_gpu_sc()`.
   A stored kNN wider than `k` is cut down to `k`.
 - `phate_gpu_sc(use_knn = FALSE)` is the **default**: PHATE searches
   `6 * k + 5` wide (35 at `k = 5`), far wider than the stored kNN usually is.
@@ -242,6 +248,7 @@ adjusts one.
 - Scrublet searches at a **high `k`**. `knn = list(k = 0L)` (the default)
   scales `k` with the combined embedding, so 20k cells lands around `k = 175`.
   Leave `knn_method` at `"exhaustive"` (the default) or use `"ivf"`.
+  `"cagra"` and `"pipnn"` are accepted too.
   `"nndescent"` at that `k` was about 40x slower than exhaustive when measured.
 - `knn_backend = "cpu"` keeps SVD and projection on the device but uses the
   bixverse CPU indices. For reproducing a CPU run, not for speed. The `knn`
