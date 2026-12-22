@@ -39,6 +39,7 @@ first. The result class and everything downstream of it are identical here.
 
 ```{r}
 #| label: setup
+#| message: false
 library(bixverse)
 library(bixverse.gpu)
 library(data.table)

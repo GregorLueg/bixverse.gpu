@@ -45,6 +45,7 @@ result class, so downstream code (`identify_tf_to_genes`,
 
 ```{r}
 #| label: setup
+#| message: false
 library(bixverse)
 library(bixverse.gpu)
 library(data.table)

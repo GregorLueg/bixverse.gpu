@@ -102,9 +102,8 @@ unlink(dir_sc, recursive = TRUE, force = TRUE)
   Unknown keys error, so print `params_knn_gpu_defaults()` rather than copying
   names across.
 - **NN-descent is a low-`k` method.** It is the default `knn_method` in most
-  functions, and it is the right one at `k = 15`. Above `k` of roughly 30 the
-  exhaustive search overtakes it, by more than an order of magnitude at
-  `k = 200`. Use `"exhaustive"` or `"ivf"` for high `k` (t-SNE at high
+  functions, and it is the right one at `k = 15`. IVF overtakes it
+  above `k` of roughly 30, the exhaustive search from `k` of roughly 100. Use `"exhaustive"` or `"ivf"` for high `k` (t-SNE at high
   perplexity, Scrublet).
 - **`"nndescent"` is graph-only on a self-kNN.** No index, no beam search, and
   recall depends on `k_build` in `params_nn_gpu()`. Use `"cagra"` for the beam

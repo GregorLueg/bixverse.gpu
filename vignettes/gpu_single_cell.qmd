@@ -69,6 +69,7 @@ embeddings accept `SingleCells`, `SingleCellsSubset` and `MetaCells`.
 
 ```{r}
 #| label: setup
+#| message: false
 library(bixverse)
 library(bixverse.gpu)
 library(bixverse.plots)
@@ -691,8 +692,8 @@ with a tricube kernel and applied to every cell of that batch.
 `fast_mnn_gpu_sc()` moves the neighbour searches to the device: both MNN
 directions plus the tricube search, so three index builds per merge. Pairing
 and the correction itself are shared with the CPU code. On two batches and ~6k
-cells there is nothing to win: the GPU merge took 0.18s here against 0.05s on
-the CPU. The payoff needs more cells and more batches.
+cells there is little to win: once warm, the GPU merge took 0.06s here against
+0.09s on the CPU. The payoff needs more cells and more batches.
 
 ::: {.callout-important}
 `fast_mnn_gpu_sc()` does **not** regenerate the PCA on batch-aware HVGs.
@@ -849,9 +850,10 @@ identically to whatever you would get from the CPU equivalents.
 
 One caveat worth carrying forward on the kNN backends. NN-descent is a low-`k`
 method on the GPU: its build degree tracks `k`, so the descent does more work
-per node as `k` climbs, while the exhaustive scan barely notices `k` at all.
-Past `k` of roughly 30 the exact search wins, and by `k = 200` it wins by more
-than an order of magnitude. Reach for IVF instead when brute force gets slow.
+per node as `k` climbs. On 20k to 50k clustered points in 32D, IVF overtakes it
+from `k` of roughly 30 and the exact search from `k` of roughly 100. By
+`k = 200` the exact search is 6x to 9x faster. Reach for IVF when brute force
+gets slow.
 Watch this space.
 
 ## Clean up

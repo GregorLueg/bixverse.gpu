@@ -99,14 +99,14 @@ rest run unchanged. `generate_gpu_knn_sc()` returns just the kNN.
 
 Picking `knn_method`:
 
-- `"exhaustive"`: exact, no knobs. Cost barely moves with `k`. Quadratic in
+- `"exhaustive"`: exact, no knobs. The best pick at `k` of 100 and up. Quadratic in
   cells, so it gets slow on very large data.
 - `"ivf"`: approximate, `n_list` / `n_probes` in `params_nn_gpu()`. The fallback
   when exhaustive is too slow, at any `k`.
 - `"nndescent"`: the default. Reads the kNN straight off the NN-descent graph,
   with no index and no beam search. Raise `k_build` in `params_nn_gpu()`
-  (defaults to 1.5 * `k`) if recall matters. Loses badly above `k` of about 30,
-  because the build degree tracks `k`. BBKNN and fastMNN are cross-queries, so
+  (defaults to 1.5 * `k`) if recall matters. Slower than IVF above `k` of about 30
+  and than exhaustive from about 100, because the build degree tracks `k`. BBKNN and fastMNN are cross-queries, so
   there it builds and beam searches a CAGRA graph instead.
 - `"cagra"`: the same descent, pruned into a CAGRA graph, then beam search.
   Raise `node_degree_final` if it errors on short rows.

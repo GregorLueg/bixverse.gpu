@@ -28,6 +28,7 @@ CUDA-only dependencies.
 
 ```{r}
 #| label: setup
+#| message: false
 library(bixverse)
 library(bixverse.gpu)
 library(manifoldsR)

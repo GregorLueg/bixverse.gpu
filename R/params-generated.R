@@ -96,8 +96,8 @@ params_kmeans_gpu <- function(
 #' just those rows. Where the query is a different set of cells (BBKNN, fastMNN)
 #' it builds and beam searches a CAGRA graph instead. `"cagra"` always does the
 #' latter, self-queries included. The descent itself dominates either way, and
-#' its build degree tracks `k`, so both are low-`k` tools on the GPU. Above `k`
-#' of roughly 30 exhaustive and IVF beat them.
+#' its build degree tracks `k`, so both are low-`k` tools on the GPU. IVF
+#' overtakes them above `k` of roughly 30, exhaustive from `k` of roughly 100.
 #'
 #' @returns A named list with the following elements:
 #' \itemize{

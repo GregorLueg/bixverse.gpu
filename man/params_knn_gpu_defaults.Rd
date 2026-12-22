@@ -55,6 +55,6 @@ no search; rows the descent left short are topped up with an exact search of
 just those rows. Where the query is a different set of cells (BBKNN, fastMNN)
 it builds and beam searches a CAGRA graph instead. \code{"cagra"} always does the
 latter, self-queries included. The descent itself dominates either way, and
-its build degree tracks \code{k}, so both are low-\code{k} tools on the GPU. Above \code{k}
-of roughly 30 exhaustive and IVF beat them.
+its build degree tracks \code{k}, so both are low-\code{k} tools on the GPU. IVF
+overtakes them above \code{k} of roughly 30, exhaustive from \code{k} of roughly 100.
 }

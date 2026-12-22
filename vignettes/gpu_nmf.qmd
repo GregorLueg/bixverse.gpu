@@ -50,6 +50,7 @@ first.
 
 ```{r}
 #| label: setup
+#| message: false
 library(bixverse)
 library(bixverse.gpu)
 library(data.table)
