@@ -834,8 +834,7 @@ spec_sc_fast_cluster_gpu <- param_spec(
       doc = paste(
         "`\"queue\"` is Traag's sequential queue. `\"coloured\"` moves the",
         "nodes of one colour class in parallel, which only kicks in on",
-        "larger levels of the graph. `NULL` is `\"queue\"` for Leiden and",
-        "`\"coloured\"` for Louvain."
+        "larger levels of the graph. `NULL` is `\"coloured\"`."
       )
     ),
     node_order = p_chr(

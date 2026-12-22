@@ -94,7 +94,7 @@ k_means_cluster_gpu <- function(
 #' iteration gains no more than this in modularity.
 #' @param local_moving Optional string. One of `c("queue", "coloured")`.
 #' Applies to the coarser levels only; level 0 always runs the coloured moves on
-#' the GPU. `NULL` is `"queue"` for Leiden and `"coloured"` for Louvain.
+#' the GPU. `NULL` is `"coloured"`.
 #' @param node_order Optional string. One of `c("bfs", "shuffle")`. Visit order
 #' of the queue on the coarser levels, `"bfs"` (sweep in BFS order from a
 #' random start) or `"shuffle"` (as igraph). `NULL` is `"bfs"` for Leiden and

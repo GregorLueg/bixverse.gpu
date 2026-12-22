@@ -766,8 +766,8 @@ params_sc_bbknn_gpu <- function(
 #' iteration gains no more than this in modularity. Defaults to `0.0`.
 #' @param local_moving String or `NULL`. `"queue"` is Traag's sequential queue.
 #' `"coloured"` moves the nodes of one colour class in parallel, which only
-#' kicks in on larger levels of the graph. `NULL` is `"queue"` for Leiden and
-#' `"coloured"` for Louvain. Defaults to `NULL`.
+#' kicks in on larger levels of the graph. `NULL` is `"coloured"`. Defaults to
+#' `NULL`.
 #' @param node_order String or `NULL`. Visit order of the queue, `"bfs"` (sweep
 #' in BFS order from a random start) or `"shuffle"` (as igraph). `NULL` is
 #' `"bfs"` for Leiden and `"shuffle"` for Louvain. Defaults to `NULL`.
@@ -822,8 +822,8 @@ params_sc_bbknn_gpu <- function(
 #'  iteration gains no more than this in modularity. Defaults to `0.0`.
 #'  \item local_moving - String or `NULL`. `"queue"` is Traag's sequential
 #'  queue. `"coloured"` moves the nodes of one colour class in parallel, which
-#'  only kicks in on larger levels of the graph. `NULL` is `"queue"` for Leiden
-#'  and `"coloured"` for Louvain. Defaults to `NULL`.
+#'  only kicks in on larger levels of the graph. `NULL` is `"coloured"`.
+#'  Defaults to `NULL`.
 #'  \item node_order - String or `NULL`. Visit order of the queue, `"bfs"`
 #'  (sweep in BFS order from a random start) or `"shuffle"` (as igraph). `NULL`
 #'  is `"bfs"` for Leiden and `"shuffle"` for Louvain. Defaults to `NULL`.
